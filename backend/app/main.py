@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from pathlib import Path
 
+import structlog
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +22,14 @@ from app.services.inventory import daily_refresh_loop
 FRONTEND_DIST = REPO_DIR / "frontend" / "dist"
 
 
+async def _warm_catalog(catalog: CatalogService) -> None:
+    """Load the catalog at startup so the first guest turn doesn't pay for it."""
+    try:
+        await catalog.get()
+    except Exception as exc:  # DB asleep/unreachable: first request will retry
+        structlog.get_logger().warning("catalog_warmup_failed", error=str(exc))
+
+
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     tasks: list[asyncio.Task] = []
@@ -28,6 +37,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     if get_settings().database_url:
         sm = db.get_sessionmaker()
         app.state.catalog = CatalogService(sm)
+        tasks.append(asyncio.create_task(_warm_catalog(app.state.catalog)))
         tasks.append(asyncio.create_task(daily_refresh_loop(sm)))
         tasks.append(
             asyncio.create_task(expiry_loop(sm, app.state.availability, lambda: datetime.now(UTC)))

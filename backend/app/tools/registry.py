@@ -37,7 +37,40 @@ class ToolSpec:
     name: str
     input_model: type[BaseModel]
     fn: Callable[[ToolContext, Any], Awaitable[dict]]
-    writes: bool = False
+    writes: bool = False  # DB writes are never cancelled mid-transaction (see run_tool)
+
+
+# Writes that outlived the timeout keep running here (strong refs so they aren't GC'd).
+_background: set[asyncio.Task] = set()
+
+
+def _finish_in_background(task: asyncio.Task, name: str) -> None:
+    _background.add(task)
+
+    def done(t: asyncio.Task) -> None:
+        _background.discard(t)
+        if not t.cancelled() and t.exception() is not None:
+            log.warning("late_write_failed", tool=name, error=type(t.exception()).__name__)
+        else:
+            log.info("late_write_finished", tool=name)
+
+    task.add_done_callback(done)
+
+
+async def _run_with_budget(spec: "ToolSpec", ctx: ToolContext, inp: Any) -> dict:
+    """Read tools are cancelled at the budget. Write tools are *shielded*: the caller gets
+    TIMEOUT on time, but the transaction finishes or rolls back cleanly in the background
+    (holds are idempotent, so a retry returns the same hold)."""
+    if not spec.writes:
+        async with asyncio.timeout(ctx.timeout_s):
+            return await spec.fn(ctx, inp)
+    task = asyncio.ensure_future(spec.fn(ctx, inp))
+    try:
+        async with asyncio.timeout(ctx.timeout_s):
+            return await asyncio.shield(task)
+    except TimeoutError:
+        _finish_in_background(task, spec.name)
+        raise
 
 
 TOOLS: dict[str, ToolSpec] = {
@@ -46,7 +79,7 @@ TOOLS: dict[str, ToolSpec] = {
         ToolSpec("search_properties", SearchPropertiesIn, search_properties),
         ToolSpec("check_availability", CheckAvailabilityIn, check_availability),
         ToolSpec("get_room_details", GetRoomDetailsIn, get_room_details),
-        ToolSpec("calculate_price", CalculatePriceIn, calculate_price),
+        ToolSpec("calculate_price", CalculatePriceIn, calculate_price, writes=True),  # quote row
         ToolSpec("get_policy", GetPolicyIn, get_policy),
         ToolSpec("create_booking_hold", CreateBookingHoldIn, create_booking_hold, writes=True),
         # 7 identify_property_from_image -> Phase 7; 8 escalate_to_human -> Phase 8
@@ -78,8 +111,7 @@ async def run_tool(
                     raw_input.model_dump() if isinstance(raw_input, BaseModel) else raw_input
                 )
             )
-            async with asyncio.timeout(ctx.timeout_s):
-                data = await spec.fn(ctx, inp)
+            data = await _run_with_budget(spec, ctx, inp)
             result = ToolResult(ok=True, data=data)
         except ValidationError as e:
             result = _fail("VALIDATION", e.errors(include_url=False)[0]["msg"])

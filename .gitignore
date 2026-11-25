@@ -22,3 +22,4 @@ backend/static/uploads/
 .DS_Store
 .vscode/
 .idea/
+.neon

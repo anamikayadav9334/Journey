@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import AsyncIterator
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 from sqlalchemy import text
@@ -19,19 +20,28 @@ _engine: AsyncEngine | None = None
 _sessionmaker: async_sessionmaker[AsyncSession] | None = None
 
 
-def make_engine(url: str, *, null_pool: bool = False) -> AsyncEngine:
-    # Neon's pooled endpoint is PgBouncer: disable asyncpg's statement cache and use
-    # unique prepared-statement names so pooled connections never collide.
-    connect_args = {
-        "statement_cache_size": 0,
-        "prepared_statement_name_func": lambda: f"__asyncpg_{uuid4()}__",
-    }
+def asyncpg_connect_args(url: str) -> dict:
+    if "-pooler" in (urlsplit(url).hostname or ""):
+        # Neon's pooled endpoint is PgBouncer: no asyncpg statement cache, unique
+        # prepared-statement names so pooled server connections never collide.
+        return {
+            "statement_cache_size": 0,
+            "prepared_statement_name_func": lambda: f"__asyncpg_{uuid4()}__",
+        }
+    return {}
+
+
+def make_engine(url: str, *, null_pool: bool = False, pool_size: int = 5) -> AsyncEngine:
+    url = normalize_db_url(url)
+    connect_args = asyncpg_connect_args(url)
+    # Direct endpoint (recommended here: one worker, small pool) keeps the statement
+    # cache -> one round trip per repeated query. pre_ping survives Neon auto-suspend.
     kwargs: dict = {"connect_args": connect_args, "pool_pre_ping": True}
     if null_pool:
         kwargs["poolclass"] = NullPool
     else:
-        kwargs.update(pool_size=5, max_overflow=5)
-    return create_async_engine(normalize_db_url(url), **kwargs)
+        kwargs.update(pool_size=pool_size, max_overflow=5)
+    return create_async_engine(url, **kwargs)
 
 
 def get_engine() -> AsyncEngine:
@@ -56,7 +66,7 @@ async def get_session() -> AsyncIterator[AsyncSession]:
         yield session
 
 
-async def check_db(timeout_s: float = 3.0) -> str:
+async def check_db(timeout_s: float = 10.0) -> str:
     """'ok' | 'error' | 'not_configured' — used by /api/health."""
     if not get_settings().database_url:
         return "not_configured"

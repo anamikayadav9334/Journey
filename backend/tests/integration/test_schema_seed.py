@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError, IntegrityError
 
-from app.core.dates import next_weekend, nights
+from app.core.dates import next_weekend, nights, today_ist
 from app.models import (
     Ad,
     Addon,
@@ -22,7 +22,7 @@ from app.models import (
 from app.services.inventory import HORIZON_DAYS, refresh_inventory
 from seed.seed import run_seed
 
-TODAY = date(2026, 11, 25)  # fixed for determinism (Wednesday)
+TODAY = today_ist()  # the suite seeds once, relative to today (fixed-date cases: unit tests)
 COUNTED = [Property, RoomType, RateRule, MinStayRule, Inventory, Policy, Addon, Ad, Faq]
 
 
@@ -45,7 +45,6 @@ async def _free(sm, prop: str, room: str, day: date) -> int:
 
 @pytest.fixture
 async def seeded(clean_db):
-    await run_seed(clean_db, today=TODAY)
     return clean_db
 
 
@@ -92,7 +91,6 @@ async def test_inventory_spans_today_to_180_days(seeded):
 
 async def test_family_pool_villa_sold_out_next_weekend(seeded):
     fri, sun = next_weekend(TODAY)
-    assert (fri, sun) == (date(2026, 12, 4), date(2026, 12, 6))
     for d in nights(fri, sun):
         assert await _free(seeded, "casa-azul-villas", "family-pool-villa", d) == 0
     # neighbours untouched; other rooms that weekend untouched
@@ -123,7 +121,8 @@ async def test_inventory_check_prevents_overbooking(seeded):
         await s.rollback()
 
 
-async def test_events_are_append_only(sessionmaker):
+async def test_events_are_append_only(clean_db):
+    sessionmaker = clean_db
     async with sessionmaker() as s, s.begin():
         s.add(Event(actor="system", type="error", data={"x": 1}))
     async with sessionmaker() as s:
@@ -143,6 +142,11 @@ async def test_refresh_extends_window_and_keeps_bookings(seeded):
     assert hi == tomorrow + timedelta(days=HORIZON_DAYS)
     fri, _ = next_weekend(TODAY)
     assert await _free(seeded, "casa-azul-villas", "family-pool-villa", fri) == 0
+    async with seeded() as s, s.begin():  # undo the extra day so later counts hold
+        await s.execute(
+            text("DELETE FROM inventory WHERE date > :d"),
+            {"d": TODAY + timedelta(days=HORIZON_DAYS)},
+        )
 
 
 async def test_health_db_ok(test_db_url, monkeypatch):
@@ -155,3 +159,9 @@ async def test_health_db_ok(test_db_url, monkeypatch):
     finally:
         await db.dispose_engine()
         config.get_settings.cache_clear()
+
+
+async def test_idle_in_transaction_timeout_is_set(sessionmaker):
+    async with sessionmaker() as s:
+        value = await s.scalar(text("SHOW idle_in_transaction_session_timeout"))
+    assert value == "15s"

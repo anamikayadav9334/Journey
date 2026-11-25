@@ -37,3 +37,12 @@ def test_normalize_neon_url():
     ok = "postgresql+asyncpg://u@h/db?ssl=require"
     assert normalize_db_url(ok) == ok
     assert normalize_db_url("") == ""
+
+
+def test_engine_pooler_settings():
+    from app.db import asyncpg_connect_args
+
+    pooled = asyncpg_connect_args("postgresql+asyncpg://u:p@ep-x-pooler.aws.neon.tech/db")
+    direct = asyncpg_connect_args("postgresql+asyncpg://u:p@ep-x.aws.neon.tech/db")
+    assert pooled["statement_cache_size"] == 0 and "prepared_statement_name_func" in pooled
+    assert direct == {}

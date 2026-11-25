@@ -206,3 +206,29 @@ async def test_registry_validation_timeout_crash_and_events(env):
         events = (await s.scalars(select(Event).where(Event.type == "tool_call"))).all()
     assert [e.data["tool"] for e in events] == ["search_properties", "nope", "slow", "boom"]
     assert all(e.latency_ms is not None and e.session_id == env.session_id for e in events)
+
+
+async def test_write_tool_timeout_does_not_cut_transaction(env):
+    """A write that outlives the budget returns TIMEOUT on time but still completes."""
+    finished = asyncio.Event()
+
+    async def slow_write(ctx, inp):
+        await asyncio.sleep(0.4)
+        finished.set()
+        return {"done": True}
+
+    async def slow_read(ctx, inp):
+        await asyncio.sleep(0.4)
+        finished.set()
+
+    reg = {
+        "w": ToolSpec("w", _In, slow_write, writes=True),
+        "r": ToolSpec("r", _In, slow_read),
+    }
+    ctx = env.ctx_for(env.session_id, timeout_s=0.1)
+    assert (await run_tool(ctx, "w", {}, registry=reg)).error.code == "TIMEOUT"
+    await asyncio.wait_for(finished.wait(), 2)  # the write still ran to completion
+    finished.clear()
+    assert (await run_tool(ctx, "r", {}, registry=reg)).error.code == "TIMEOUT"
+    await asyncio.sleep(0.5)
+    assert not finished.is_set()  # reads are simply cancelled

@@ -1,0 +1,6 @@
+{
+  "_note": "Planted edge cases, re-applied on every seed and daily inventory refresh (dates relative to today, IST).",
+  "sold_out": [
+    {"property": "casa-azul-villas", "room": "family-pool-villa", "when": "next_weekend"}
+  ]
+}

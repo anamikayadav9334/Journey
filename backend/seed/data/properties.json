@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "casa-azul-villas", "name": "Casa Azul Villas",
+    "region": "North Goa", "area": "Anjuna", "city": "Goa",
+    "description": "Whitewashed pool villas in a quiet Anjuna lane, 1.2 km from the beach. Private pools, leafy gardens and room to spread out.",
+    "lat": 15.5736, "lng": 73.7407,
+    "tags": ["villa", "pool", "private_pool", "beach", "garden"],
+    "amenities": ["private_pool", "shared_pool", "kitchen", "wifi", "ac", "parking", "garden"]
+  },
+  {
+    "slug": "palm-shade-villa", "name": "Palm Shade Villa",
+    "region": "North Goa", "area": "Assagao", "city": "Goa",
+    "description": "A calm villa among palms in Assagao. Pool cottages and courtyard rooms, away from the beach crowds. Small pets welcome.",
+    "lat": 15.5950, "lng": 73.7710,
+    "tags": ["villa", "private_pool", "quiet", "garden"],
+    "amenities": ["private_pool", "wifi", "ac", "garden", "pet_friendly"]
+  },
+  {
+    "slug": "sea-breeze-cottages", "name": "Sea Breeze Cottages",
+    "region": "South Goa", "area": "Palolem", "city": "Goa",
+    "description": "Simple, breezy cottages on Palolem beach. Beach huts for two, sea-view cottages and a family cottage.",
+    "lat": 15.0100, "lng": 74.0233,
+    "tags": ["beach", "sea_view", "budget", "rustic"],
+    "amenities": ["wifi", "ac", "sea_view", "beach_access"]
+  },
+  {
+    "slug": "haveli-rajwada", "name": "Haveli Rajwada",
+    "region": "Udaipur", "area": "Old City", "city": "Udaipur",
+    "description": "A restored heritage haveli in Udaipur's old city, with carved jharokhas and suites looking over the lake.",
+    "lat": 24.5760, "lng": 73.6800,
+    "tags": ["heritage", "palace", "lake_view", "couples"],
+    "amenities": ["wifi", "ac", "lake_view"]
+  },
+  {
+    "slug": "pine-crest-lodge", "name": "Pine Crest Lodge",
+    "region": "Manali", "area": "Old Manali", "city": "Manali",
+    "description": "A wooden lodge among pines above Old Manali. Heated rooms, valley views, and snow from December to February.",
+    "lat": 32.2550, "lng": 77.1800,
+    "tags": ["mountain", "snow", "family", "rustic"],
+    "amenities": ["heating", "wifi", "mountain_view"]
+  },
+  {
+    "slug": "backwater-bliss", "name": "Backwater Bliss",
+    "region": "Alleppey", "area": "Punnamada", "city": "Alleppey",
+    "description": "Kerala houseboats with all meals on board, plus lakeside rooms on the Alleppey backwaters.",
+    "lat": 9.5100, "lng": 76.3550,
+    "tags": ["houseboat", "backwaters", "all_meals"],
+    "amenities": ["all_meals_included", "ac", "wifi"]
+  }
+]

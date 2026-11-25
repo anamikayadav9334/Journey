@@ -1,0 +1,8 @@
+{
+  "_note": "Controlled amenity vocabulary (section 8.1). Only these words may appear in amenities_required / amenities_nice.",
+  "amenities": [
+    "private_pool", "shared_pool", "kitchen", "wifi", "ac", "parking", "heating",
+    "sea_view", "lake_view", "mountain_view", "beach_access", "garden", "bathtub",
+    "all_meals_included", "pet_friendly", "gym", "spa", "restaurant"
+  ]
+}

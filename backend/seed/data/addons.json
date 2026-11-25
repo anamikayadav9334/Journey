@@ -1,0 +1,24 @@
+[
+  {"property": null, "slug": "late-checkout", "name": "Late checkout (till 3 pm)", "unit": "per_stay", "price": 2500, "tags": ["checkout"], "description": "Keep your room until 3 pm on departure day."},
+  {"property": null, "slug": "early-checkin", "name": "Early check-in (from 10 am)", "unit": "per_stay", "price": 2000, "tags": ["checkin"], "description": "Get your room from 10 am on arrival day."},
+  {"property": null, "slug": "anniversary-decor", "name": "Anniversary decor", "unit": "per_stay", "price": 2800, "tags": ["celebration", "couples"], "description": "Flowers and room decoration for a special occasion."},
+
+  {"property": "casa-azul-villas", "slug": "breakfast", "name": "Breakfast", "unit": "per_person_per_night", "price": 450, "tags": ["meals"], "description": "Daily breakfast for each guest (children under 6 free)."},
+  {"property": "palm-shade-villa", "slug": "breakfast", "name": "Breakfast", "unit": "per_person_per_night", "price": 450, "tags": ["meals"], "description": "Daily breakfast for each guest (children under 6 free)."},
+  {"property": "sea-breeze-cottages", "slug": "breakfast", "name": "Breakfast", "unit": "per_person_per_night", "price": 450, "tags": ["meals"], "description": "Daily breakfast for each guest (children under 6 free)."},
+  {"property": "haveli-rajwada", "slug": "breakfast", "name": "Breakfast", "unit": "per_person_per_night", "price": 450, "tags": ["meals"], "description": "Daily breakfast for each guest (children under 6 free)."},
+  {"property": "pine-crest-lodge", "slug": "breakfast", "name": "Breakfast", "unit": "per_person_per_night", "price": 450, "tags": ["meals"], "description": "Daily breakfast for each guest (children under 6 free)."},
+
+  {"property": "casa-azul-villas", "slug": "airport-pickup", "name": "Airport pickup (GOX/GOI)", "unit": "per_vehicle", "price": 1800, "vehicle_capacity": 4, "tags": ["transfer"], "description": "Pickup from Mopa (GOX) or Dabolim (GOI) airport. Up to 4 guests per car."},
+  {"property": "palm-shade-villa", "slug": "airport-pickup", "name": "Airport pickup (GOX/GOI)", "unit": "per_vehicle", "price": 1800, "vehicle_capacity": 4, "tags": ["transfer"], "description": "Pickup from Mopa (GOX) or Dabolim (GOI) airport. Up to 4 guests per car."},
+  {"property": "sea-breeze-cottages", "slug": "airport-pickup", "name": "Airport pickup (GOX/GOI)", "unit": "per_vehicle", "price": 1800, "vehicle_capacity": 4, "tags": ["transfer"], "description": "Pickup from Mopa (GOX) or Dabolim (GOI) airport. Up to 4 guests per car."},
+  {"property": "haveli-rajwada", "slug": "airport-pickup", "name": "Airport pickup (UDR)", "unit": "per_vehicle", "price": 1800, "vehicle_capacity": 4, "tags": ["transfer"], "description": "Pickup from Udaipur airport (UDR). Up to 4 guests per car."},
+  {"property": "pine-crest-lodge", "slug": "airport-pickup", "name": "Airport pickup (Bhuntar)", "unit": "per_vehicle", "price": 1800, "vehicle_capacity": 4, "tags": ["transfer"], "description": "Pickup from Bhuntar airport. Up to 4 guests per car."},
+  {"property": "backwater-bliss", "slug": "airport-pickup", "name": "Airport pickup (COK)", "unit": "per_vehicle", "price": 3200, "vehicle_capacity": 4, "tags": ["transfer"], "description": "Pickup from Kochi airport (COK). Up to 4 guests per car."},
+
+  {"property": "casa-azul-villas", "slug": "private-chef-dinner", "name": "Private chef dinner", "unit": "per_person_per_night", "price": 3500, "tags": ["meals", "villa"], "description": "A private chef cooks dinner in your villa."},
+  {"property": "palm-shade-villa", "slug": "private-chef-dinner", "name": "Private chef dinner", "unit": "per_person_per_night", "price": 3500, "tags": ["meals", "villa"], "description": "A private chef cooks dinner in your villa."},
+
+  {"property": "palm-shade-villa", "slug": "pet-fee", "name": "Pet fee (small pets)", "unit": "per_stay", "price": 1000, "tags": ["pets"], "description": "Fee for bringing one small pet."},
+  {"property": "pine-crest-lodge", "slug": "extra-bed", "name": "Extra bed", "unit": "per_night", "price": 1200, "tags": ["room:family-cabin"], "description": "One extra bed in the Family Cabin."}
+]

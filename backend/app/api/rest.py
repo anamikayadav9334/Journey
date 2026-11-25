@@ -2,10 +2,11 @@
 
 from fastapi import APIRouter
 
+from app import db
+
 router = APIRouter()
 
 
 @router.get("/health")
 async def health() -> dict[str, str]:
-    # DB check is added in Phase 1 once app/db.py exists.
-    return {"status": "ok", "db": "skipped"}
+    return {"status": "ok", "db": await db.check_db()}

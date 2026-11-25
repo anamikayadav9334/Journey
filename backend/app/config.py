@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -18,6 +19,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     database_url: str = ""
+    test_database_url: str = ""
 
     gemini_api_key: str = ""
     llm_model_understand: str = ""
@@ -41,6 +43,27 @@ class Settings(BaseSettings):
     log_retention_days: int = 30
 
     timezone: str = "Asia/Kolkata"
+
+
+def normalize_db_url(url: str) -> str:
+    """Accept a Neon/libpq URL as pasted and make it asyncpg-friendly.
+
+    postgres:// or postgresql:// -> postgresql+asyncpg://
+    sslmode=require -> ssl=require ; channel_binding dropped (asyncpg doesn't take it).
+    """
+    if not url:
+        return url
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+asyncpg://" + url[len(prefix) :]
+    parts = urlsplit(url)
+    query = []
+    for k, v in parse_qsl(parts.query):
+        if k == "sslmode":
+            query.append(("ssl", v))
+        elif k != "channel_binding":
+            query.append((k, v))
+    return urlunsplit(parts._replace(query=urlencode(query)))
 
 
 @lru_cache

@@ -1,0 +1,18 @@
+[
+  {"property": "casa-azul-villas", "topic": "check_in_out", "text": "Check-in from 2 pm. Check-out by 11 am."},
+  {"property": "casa-azul-villas", "topic": "cancellation", "text": "Free cancellation until 7 days before check-in. After that, 50% of the booking amount is charged."},
+  {"property": "casa-azul-villas", "topic": "children", "text": "Children under 6 stay free."},
+  {"property": "casa-azul-villas", "topic": "pets", "text": "Pets are not allowed."},
+  {"property": "casa-azul-villas", "topic": "id_required", "text": "Government photo ID is required for all adults at check-in."},
+  {"property": "casa-azul-villas", "topic": "deposit", "text": "A refundable security deposit of ₹5,000 is collected at check-in."},
+
+  {"property": "palm-shade-villa", "topic": "pets", "text": "Small pets are allowed for a fee of ₹1,000 per stay."},
+
+  {"property": "haveli-rajwada", "topic": "min_stay", "text": "Stays with a Friday or Saturday check-in need a minimum of 2 nights."},
+  {"property": "haveli-rajwada", "topic": "pets", "text": "Pets are not allowed."},
+  {"property": "haveli-rajwada", "topic": "parties", "text": "Parties and events are not allowed."},
+
+  {"property": "pine-crest-lodge", "topic": "extra_bed", "text": "One extra bed can be added in the Family Cabin for ₹1,200 per night."},
+
+  {"property": "backwater-bliss", "topic": "check_in_out", "text": "Check-in from 12 pm. Check-out by 9 am."}
+]

@@ -1,0 +1,77 @@
+"""Async SQLAlchemy engine + session factory (lazy, so the app boots without a DB)."""
+
+import asyncio
+from collections.abc import AsyncIterator
+from uuid import uuid4
+
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+from sqlalchemy.pool import NullPool
+
+from app.config import get_settings, normalize_db_url
+
+_engine: AsyncEngine | None = None
+_sessionmaker: async_sessionmaker[AsyncSession] | None = None
+
+
+def make_engine(url: str, *, null_pool: bool = False) -> AsyncEngine:
+    # Neon's pooled endpoint is PgBouncer: disable asyncpg's statement cache and use
+    # unique prepared-statement names so pooled connections never collide.
+    connect_args = {
+        "statement_cache_size": 0,
+        "prepared_statement_name_func": lambda: f"__asyncpg_{uuid4()}__",
+    }
+    kwargs: dict = {"connect_args": connect_args, "pool_pre_ping": True}
+    if null_pool:
+        kwargs["poolclass"] = NullPool
+    else:
+        kwargs.update(pool_size=5, max_overflow=5)
+    return create_async_engine(normalize_db_url(url), **kwargs)
+
+
+def get_engine() -> AsyncEngine:
+    global _engine, _sessionmaker
+    if _engine is None:
+        url = get_settings().database_url
+        if not url:
+            raise RuntimeError("DATABASE_URL is not set (see backend/.env.example)")
+        _engine = make_engine(url)
+        _sessionmaker = async_sessionmaker(_engine, expire_on_commit=False)
+    return _engine
+
+
+def get_sessionmaker() -> async_sessionmaker[AsyncSession]:
+    get_engine()
+    assert _sessionmaker is not None
+    return _sessionmaker
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    async with get_sessionmaker()() as session:
+        yield session
+
+
+async def check_db(timeout_s: float = 3.0) -> str:
+    """'ok' | 'error' | 'not_configured' — used by /api/health."""
+    if not get_settings().database_url:
+        return "not_configured"
+    try:
+        async with asyncio.timeout(timeout_s):
+            async with get_engine().connect() as conn:
+                await conn.execute(text("SELECT 1"))
+        return "ok"
+    except Exception:
+        return "error"
+
+
+async def dispose_engine() -> None:
+    global _engine, _sessionmaker
+    if _engine is not None:
+        await _engine.dispose()
+    _engine = None
+    _sessionmaker = None

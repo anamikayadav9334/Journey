@@ -23,3 +23,17 @@ def test_env_example_parses():
     s = Settings(_env_file=BACKEND_DIR / ".env.example")
     assert s.llm_rpm_respond == 10
     assert s.gemini_api_key == ""
+
+
+def test_normalize_neon_url():
+    from app.config import normalize_db_url
+
+    raw = "postgresql://u:p@ep-x-pooler.neon.tech/journey?sslmode=require&channel_binding=require"
+    assert (
+        normalize_db_url(raw)
+        == "postgresql+asyncpg://u:p@ep-x-pooler.neon.tech/journey?ssl=require"
+    )
+    assert normalize_db_url("postgres://u@h/db").startswith("postgresql+asyncpg://")
+    ok = "postgresql+asyncpg://u@h/db?ssl=require"
+    assert normalize_db_url(ok) == ok
+    assert normalize_db_url("") == ""

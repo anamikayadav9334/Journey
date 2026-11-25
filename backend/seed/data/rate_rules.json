@@ -1,0 +1,6 @@
+[
+  {"property": "casa-azul-villas", "rooms": "*", "kind": "season", "start_md": "12-20", "end_md": "01-05", "pct_change": 30},
+  {"property": "palm-shade-villa", "rooms": "*", "kind": "weekend", "weekdays": [4, 5], "pct_change": 15},
+  {"property": "palm-shade-villa", "rooms": "*", "kind": "season", "start_md": "12-20", "end_md": "01-05", "pct_change": 30},
+  {"property": "pine-crest-lodge", "rooms": "*", "kind": "season", "start_md": "12-15", "end_md": "02-28", "pct_change": 25}
+]

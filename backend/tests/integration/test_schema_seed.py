@@ -44,9 +44,9 @@ async def _free(sm, prop: str, room: str, day: date) -> int:
 
 
 @pytest.fixture
-async def seeded(sessionmaker):
-    await run_seed(sessionmaker, today=TODAY)
-    return sessionmaker
+async def seeded(clean_db):
+    await run_seed(clean_db, today=TODAY)
+    return clean_db
 
 
 async def test_migration_creates_all_tables(sessionmaker):

@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
@@ -12,6 +13,9 @@ from fastapi.staticfiles import StaticFiles
 from app import db
 from app.api.rest import router as rest_router
 from app.config import REPO_DIR, get_settings
+from app.services.availability_cache import AvailabilityCache
+from app.services.catalog import CatalogService
+from app.services.holds import expiry_loop
 from app.services.inventory import daily_refresh_loop
 
 FRONTEND_DIST = REPO_DIR / "frontend" / "dist"
@@ -20,8 +24,14 @@ FRONTEND_DIST = REPO_DIR / "frontend" / "dist"
 @contextlib.asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     tasks: list[asyncio.Task] = []
+    app.state.availability = AvailabilityCache()
     if get_settings().database_url:
-        tasks.append(asyncio.create_task(daily_refresh_loop(db.get_sessionmaker())))
+        sm = db.get_sessionmaker()
+        app.state.catalog = CatalogService(sm)
+        tasks.append(asyncio.create_task(daily_refresh_loop(sm)))
+        tasks.append(
+            asyncio.create_task(expiry_loop(sm, app.state.availability, lambda: datetime.now(UTC)))
+        )
     yield
     for t in tasks:
         t.cancel()

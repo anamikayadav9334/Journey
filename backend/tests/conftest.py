@@ -51,3 +51,25 @@ async def sessionmaker(test_db_url):
     engine = make_engine(test_db_url, null_pool=True)
     yield async_sessionmaker(engine, expire_on_commit=False)
     await engine.dispose()
+
+
+async def truncate_all(sm) -> None:
+    async with sm() as s, s.begin():
+        names = (
+            await s.execute(
+                text(
+                    "SELECT tablename FROM pg_tables WHERE schemaname='public' "
+                    "AND tablename <> 'alembic_version'"
+                )
+            )
+        ).scalars()
+        await s.execute(text(f"TRUNCATE {', '.join(names)} RESTART IDENTITY CASCADE"))
+
+
+@pytest.fixture
+async def clean_db(sessionmaker):
+    await truncate_all(sessionmaker)
+    return sessionmaker
+
+
+from tests.support import env  # noqa: E402,F401  (fixture re-export)

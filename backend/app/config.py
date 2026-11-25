@@ -36,6 +36,8 @@ class Settings(BaseSettings):
 
     tax_rate_pct: int = 12
     hold_ttl_hours: int = 24
+    quote_ttl_min: int = 30
+    tool_timeout_s: float = 3.0
     session_cap: int = 5
     session_idle_close_min: int = 15
     queue_max_wait_s: int = 10

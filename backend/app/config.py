@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     llm_rpm_respond: int = 10
     llm_rpm_vision: int = 10
     daily_token_budget: int = 200_000
+    llm_call_timeout_s: float = 8.0
+    llm_thinking_budget: int = 0  # 0 = minimal reasoning (fast); -1 = model default
 
     admin_passcode: str = ""
     pexels_api_key: str = ""

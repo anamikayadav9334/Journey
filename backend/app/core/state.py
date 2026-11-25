@@ -33,6 +33,7 @@ LIST_PATHS: dict[str, Any] = {
     "amenities_required": str,
     "amenities_nice": str,
     "special_requests": str,
+    "addons": str,  # add-on slugs; validated against the room at pricing time
 }
 WHITELIST = frozenset(SCALAR_PATHS) | frozenset(LIST_PATHS)
 AMENITY_PATHS = ("amenities_required", "amenities_nice")
@@ -152,6 +153,8 @@ def _apply_delta(
             items = [i.strip() for i in items if i.strip()]
             if path == "special_requests":
                 items = [i[:MAX_REQUEST_LEN] for i in items]
+            elif path == "addons":
+                items = [i.lower().replace(" ", "-").replace("_", "-") for i in items]
             else:
                 items = [i.lower() for i in items]
         if path in AMENITY_PATHS:
@@ -198,8 +201,10 @@ def _invalidate(state: TripState, changed: list[str]) -> None:
         state.last_presented_options = []
         if state.stage in ("recommend", "quote"):
             state.stage = "discover"
-    elif any(p in ("dates", "guests.adults", "guests.children", "guests.children_ages")
-             for p in changed):  # fmt: skip
+    elif any(
+        p in ("dates", "guests.adults", "guests.children", "guests.children_ages", "addons")
+        for p in changed
+    ):
         if state.quote is not None:
             state.quote = None
             if state.stage == "quote":

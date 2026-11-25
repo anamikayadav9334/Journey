@@ -63,6 +63,7 @@ class TripState(BaseModel):
     amenities_required: list[str] = Field(default_factory=list)
     amenities_nice: list[str] = Field(default_factory=list)
     special_requests: list[str] = Field(default_factory=list)
+    addons: list[str] = Field(default_factory=list)  # add-on slugs for the quote (e.g. breakfast)
     selected: Selected = Field(default_factory=Selected)
     last_presented_options: list[PresentedOption] = Field(default_factory=list)
     quote: QuoteRef | None = None

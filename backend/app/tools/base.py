@@ -31,6 +31,8 @@ class ToolContext:
     quote_ttl_min: int = 30
     hold_ttl_hours: int = 24
     timeout_s: float = 3.0
+    # If set, tool_call events are appended here and written with the turn (one transaction).
+    pending_events: list[dict] | None = None
     clock: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
 
     def now(self) -> datetime:

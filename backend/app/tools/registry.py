@@ -123,8 +123,7 @@ async def run_tool(
             log.exception("tool_crashed", tool=name)
             result = _fail("INTERNAL", type(e).__name__)
     latency_ms = int((time.perf_counter() - started) * 1000)
-    await record_event(
-        ctx.sessionmaker,
+    event = dict(
         type="tool_call",
         actor="bot",
         session_id=ctx.session_id,
@@ -137,4 +136,8 @@ async def run_tool(
             "error": result.error.model_dump() if result.error else None,
         },
     )
+    if ctx.pending_events is not None:
+        ctx.pending_events.append(event)
+    else:
+        await record_event(ctx.sessionmaker, **event)
     return result

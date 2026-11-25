@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     llm_thinking_budget: int = 0  # 0 = minimal reasoning (fast); -1 = model default
 
     admin_passcode: str = ""
+    ip_hash_secret: str = ""  # optional; random per process if empty (raw IPs never stored)
+    staff_name: str = "Priya from Journey"
     pexels_api_key: str = ""
 
     tax_rate_pct: int = 12

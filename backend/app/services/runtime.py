@@ -76,7 +76,9 @@ def build_llm(settings: Settings, sm) -> LLMClient | None:
     )
 
 
-async def build_services(settings: Settings, sm: async_sessionmaker[AsyncSession]) -> Services:
+async def build_services(
+    settings: Settings, sm: async_sessionmaker[AsyncSession], *, llm=None, use_llm: bool = True
+) -> Services:
     catalog = CatalogService(sm)
     await catalog.get()
     return Services(
@@ -84,7 +86,7 @@ async def build_services(settings: Settings, sm: async_sessionmaker[AsyncSession
         settings=settings,
         catalog=catalog,
         availability=AvailabilityCache(),
-        llm=build_llm(settings, sm),
+        llm=llm if llm is not None else (build_llm(settings, sm) if use_llm else None),
         faq=await load_faq_index(sm),
         amenity_vocab=load_amenity_vocab(),
     )

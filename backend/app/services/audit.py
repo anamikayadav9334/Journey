@@ -1,5 +1,6 @@
 """Append-only event writer (section 9). Phase 5 adds PII masking + traces on top."""
 
+import json
 import uuid
 from typing import Any
 
@@ -7,6 +8,7 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models import Event
+from app.observability.pii import mask
 
 log = structlog.get_logger()
 
@@ -22,14 +24,16 @@ def add_event(
     latency_ms: int | None = None,
     **extra: Any,
 ) -> None:
-    """Add an event to the caller's transaction (commits with the business change)."""
+    """Add an event to the caller's transaction (commits with the business change).
+    Data is made JSON-safe and phone numbers are masked before it is stored."""
+    safe = mask(json.loads(json.dumps(data, default=str))) if data is not None else None
     session.add(
         Event(
             type=type,
             actor=actor,
             session_id=session_id,
             turn_id=turn_id,
-            data=data,
+            data=safe,
             latency_ms=latency_ms,
             **extra,
         )

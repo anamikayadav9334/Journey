@@ -198,6 +198,15 @@ class Pipeline:
                 events.append({"type": "error", "data": {"error": "turn_timeout"}})
             result.trace = trace
             trace["total_ms"] = int((time.perf_counter() - started) * 1000)
+            trace.pop("deadline", None)
+            events.append(
+                {
+                    "type": "turn_trace",
+                    "actor": "system",
+                    "latency_ms": trace["total_ms"],
+                    "data": trace,
+                }
+            )
             events.append(
                 {
                     "type": "reply",

@@ -63,6 +63,7 @@ async def _turn(st: AppState, ws: WebSocket, sid: uuid.UUID, msg: dict) -> None:
                     "text": r.text,
                     "cards": r.cards,
                     "chips": r.chips,
+                    "tools": r.tools,
                 },
             )
         await st.registry.to_session(sid, {"type": "state", "state": r.state})

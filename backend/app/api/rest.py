@@ -273,6 +273,15 @@ async def pay(hold_id: uuid.UUID, body: PayIn, st: AppState = Depends(get_state)
         text = (
             "The payment didn't go through (demo). Your hold is still active, so you can try again."
         )
+    async with st.services.sm() as s, s.begin():  # keep it in the transcript (reload-safe)
+        s.add(
+            Message(
+                session_id=sid,
+                role="assistant",
+                text=text,
+                payload={"chips": [], "cards": [], "route": "payment"},
+            )
+        )
     await st.registry.to_session(
         sid, {"type": "assistant_message", "turn_id": None, "text": text, "cards": [], "chips": []}
     )

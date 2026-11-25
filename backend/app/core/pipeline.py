@@ -45,6 +45,11 @@ class TurnResult:
     state: dict
     trace: dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def tools(self) -> list[str]:
+        """Tool names used this turn (shown as small chips under the reply)."""
+        return list(dict.fromkeys(t["tool"] for t in self.trace.get("tools", [])))
+
 
 class Pipeline:
     def __init__(self, services: Services):
@@ -121,6 +126,7 @@ class Pipeline:
                             "chips": result.chips,
                             "cards": result.cards,
                             "route": result.route,
+                            "tools": result.tools,
                         },
                     )
                 )

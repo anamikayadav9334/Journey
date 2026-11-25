@@ -8,3 +8,51 @@ body {
 h1, h2, h3 {
   @apply font-heading;
 }
+a {
+  @apply text-accent;
+}
+a:hover {
+  @apply text-accent-dark;
+}
+:focus-visible {
+  outline: 3px solid #0e6b5e;
+  outline-offset: 2px;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-line bg-white;
+  }
+  .btn-primary {
+    @apply inline-flex min-h-tap items-center justify-center rounded-xl bg-accent px-[18px] text-sm font-bold text-white hover:bg-accent-dark hover:text-white disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-secondary {
+    @apply inline-flex min-h-tap items-center justify-center rounded-xl border border-line-strong bg-white px-[18px] text-sm font-semibold text-ink hover:bg-ground hover:text-ink;
+  }
+  .pill {
+    @apply rounded-full px-2 py-[3px] text-xs font-semibold;
+  }
+  .tag {
+    @apply pill bg-accent-soft text-accent-dark;
+  }
+  .label {
+    @apply text-xs font-semibold text-muted;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,15 +1,19 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Chat from "./pages/Chat";
+import Checkout from "./pages/Checkout";
 import Placeholder from "./pages/Placeholder";
+import Properties from "./pages/Properties";
+import Property from "./pages/Property";
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Chat />} />
-        <Route path="/property/:slug" element={<Placeholder title="Property" />} />
-        <Route path="/checkout/:holdId" element={<Placeholder title="Checkout" />} />
+        <Route path="/properties" element={<Properties />} />
+        <Route path="/property/:slug" element={<Property />} />
+        <Route path="/checkout/:holdId" element={<Checkout />} />
         <Route path="/admin" element={<Placeholder title="Admin dashboard" />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>

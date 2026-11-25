@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Uploads (guest images at runtime)
+backend/static/uploads/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

@@ -1,4 +1,15 @@
-import type { DevPhoto, HoldView, PropertyDetail, PropertySummary, SessionView } from "./types";
+import type {
+  AdminEvent,
+  AdminMetrics,
+  AdminSession,
+  DevPhoto,
+  Handoff,
+  HoldView,
+  PropertyDetail,
+  PropertySummary,
+  SessionView,
+  TraceTurn,
+} from "./types";
 
 /** Error from the API's envelope: {"error": {"code", "message"}}. */
 export class ApiError extends Error {
@@ -66,6 +77,32 @@ export const api = {
   hold: (id: string) => request<HoldView>(`/api/holds/${id}`),
   pay: (id: string, outcome: "success" | "fail") =>
     request<HoldView>(`/api/holds/${id}/pay`, { method: "POST", body: JSON.stringify({ outcome }) }),
+};
+
+const adminWrite = (passcode: string) => ({ method: "POST", headers: { "x-admin-passcode": passcode } });
+
+/** Admin dashboard: reads are open (D11); writes carry the passcode header. */
+export const admin = {
+  metrics: () => request<AdminMetrics>("/api/admin/metrics?range=today"),
+  sessions: () => request<{ sessions: AdminSession[] }>("/api/admin/sessions"),
+  handoffs: () => request<{ handoffs: Handoff[] }>("/api/admin/handoffs"),
+  trace: (sid: string) => request<{ session_id: string; turns: TraceTurn[] }>(`/api/admin/sessions/${sid}/trace`),
+  events: (q: { session_id?: string; type?: string; limit?: number } = {}) => {
+    const params = new URLSearchParams();
+    if (q.session_id) params.set("session_id", q.session_id);
+    if (q.type) params.set("type", q.type);
+    params.set("limit", String(q.limit ?? 50));
+    return request<{ events: AdminEvent[] }>(`/api/admin/events?${params}`);
+  },
+  takeover: (sid: string, passcode: string) =>
+    request<Handoff>(`/api/admin/sessions/${sid}/takeover`, adminWrite(passcode)),
+  handback: (sid: string, passcode: string) =>
+    request<{ status: string }>(`/api/admin/sessions/${sid}/handback`, adminWrite(passcode)),
+  message: (sid: string, passcode: string, text: string) =>
+    request<{ text: string; name: string }>(`/api/admin/sessions/${sid}/message`, {
+      ...adminWrite(passcode),
+      body: JSON.stringify({ text }),
+    }),
 };
 
 export function wsUrl(path: string): string {

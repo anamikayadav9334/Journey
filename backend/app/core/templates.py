@@ -29,6 +29,7 @@ FIXED = {
     "timeout": "Sorry, that took too long. Can you try again?",
     "clarify": "Sorry, I didn't quite get that. Could you say it another way?",
     "escalate": "I've asked our team to join. Usually within 2 minutes.",
+    "escalate_failed": "Sorry, I couldn't reach our team just now. Please try again in a moment.",
     "off_topic": "I can only help with stays at our properties. Shall we plan a trip?",
     "small_talk": "You're welcome! Anything else for your trip?",
     "human_mode": "Our team member will reply here shortly.",

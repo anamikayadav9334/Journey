@@ -8,6 +8,7 @@ import structlog
 from fastapi import Request, WebSocket
 
 from app.core.pipeline import Pipeline
+from app.services.handoff import HandoffService
 from app.services.runtime import Services
 from app.services.sessions import SessionGuard
 
@@ -48,6 +49,11 @@ class AppState:
     pipeline: Pipeline
     guard: SessionGuard
     registry: Registry = field(default_factory=Registry)
+    handoffs: HandoffService = field(init=False)
+
+    def __post_init__(self) -> None:
+        s = self.services
+        self.handoffs = HandoffService(s.sm, s.clock, s.settings.staff_name)
 
 
 def get_state(request: Request) -> AppState:

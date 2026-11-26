@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
 from app.api import errors
-from app.api.admin import metrics_loop
+from app.api.admin import handoff_loop, metrics_loop
 from app.api.admin import router as admin_router
 from app.api.dev import router as dev_router
 from app.api.rest import router as rest_router
@@ -76,6 +76,7 @@ def create_app(
                     asyncio.create_task(guard.idle_loop(clock)),
                     asyncio.create_task(retention_loop(sm, clock, cfg.log_retention_days)),
                     asyncio.create_task(metrics_loop(st)),
+                    asyncio.create_task(handoff_loop(st)),
                 ]
             log.info("journey_started", llm=services.llm is not None, env=cfg.app_env)
         yield

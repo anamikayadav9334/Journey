@@ -91,3 +91,9 @@ class HoldOut(BaseModel):
 class IdentifyImageIn(BaseModel):
     session_id: uuid.UUID
     image_id: uuid.UUID
+
+
+class EscalateIn(BaseModel):
+    session_id: uuid.UUID
+    reason: str = Field(min_length=1, max_length=64)
+    summary: dict[str, Any] = Field(default_factory=dict)

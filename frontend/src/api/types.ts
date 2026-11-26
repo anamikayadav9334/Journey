@@ -112,7 +112,7 @@ export type ServerMsg =
   | { type: "state"; state: TripState }
   | { type: "ads"; ads: Ad[] }
   | { type: "staff_joined"; name: string }
-  | { type: "staff_message"; text: string }
+  | { type: "staff_message"; text: string; name?: string }
   | { type: "staff_left" }
   | { type: "error"; code: string; message: string; client_msg_id?: string }
   | { type: "pong" };
@@ -123,13 +123,14 @@ export interface StoredMessage {
   role: "guest" | "assistant" | "staff" | "system";
   text: string;
   turn_id: string | null;
-  payload: { chips?: string[]; cards?: Card[]; tools?: string[]; image_url?: string } | null;
+  payload: { chips?: string[]; cards?: Card[]; tools?: string[]; image_url?: string; staff_name?: string } | null;
   created_at: string;
 }
 
 export interface SessionView {
   session_id: string;
   mode: "ai" | "human";
+  staff_name?: string | null;
   status: "active" | "closed";
   state: TripState;
   messages: StoredMessage[];
@@ -206,3 +207,98 @@ export interface DevPhoto {
   tags: string;
   query: string;
 }
+
+// ---------------------------------------------------------------- Admin (Phase 8)
+
+export interface AdminMetrics {
+  as_of: string;
+  sessions_today: number;
+  active_sessions: number;
+  session_cap: number;
+  median_reply_ms: number | null;
+  avg_chat_seconds: number | null;
+  llm: { requests: number; tokens_used: number; budget: number; budget_left: number; degraded: boolean };
+  handoffs: number;
+  grounding_blocks: number;
+  errors: number;
+  funnel: { inquiry: number; quote: number; hold: number; paid: number };
+}
+
+export interface HandoffSummary {
+  reason?: string;
+  destination?: string | null;
+  check_in?: string | null;
+  check_out?: string | null;
+  adults?: number | null;
+  children?: number;
+  property?: string | null;
+  room?: string | null;
+  quote_total_paise?: number | null;
+  hold_id?: string | null;
+  stage?: string;
+}
+
+export interface Handoff {
+  handoff_id: number;
+  session_id: string;
+  status: "waiting" | "active" | "closed" | "timed_out";
+  reason: string;
+  summary: HandoffSummary;
+  staff_name: string | null;
+  created_at: string | null;
+  taken_at: string | null;
+}
+
+export interface AdminSession {
+  session_id: string;
+  created_at: string;
+  last_active_at: string;
+  mode: "ai" | "human";
+  status: "active" | "closed";
+  guest_name: string;
+  guest_phone: string;
+  messages: number;
+  stage: string;
+  destination: string | null;
+  check_in: string | null;
+  check_out: string | null;
+  quote_total_paise: number | null;
+  handoff: Handoff | null;
+}
+
+export interface TraceTurn {
+  turn_id: string;
+  ts: string;
+  latency_ms: number | null;
+  route?: string;
+  reply_source?: string;
+  plan?: { next_action: string; rule: string; ask_slot?: string | null };
+  tools?: { tool: string; ok: boolean; ms: number; error: string | null }[];
+  merge?: { changed: string[]; ignored: unknown[]; issues: unknown[] };
+  understand?: { ms?: number; model?: string; skipped?: string; error?: string | null; result?: Record<string, unknown> | null };
+  respond?: { ms?: number; source?: string; violations?: string[]; error?: string | null };
+  vision?: Record<string, unknown>;
+  total_ms?: number;
+}
+
+export interface AdminEvent {
+  id: number;
+  ts: string;
+  session_id: string | null;
+  turn_id: string | null;
+  actor: string;
+  type: string;
+  data: Record<string, unknown> | null;
+  latency_ms: number | null;
+  tokens_in: number | null;
+  tokens_out: number | null;
+  model: string | null;
+  prompt_version: string | null;
+}
+
+export type AdminServerMsg =
+  | { type: "new_handoff"; session_id: string; handoff_id: number }
+  | { type: "session_updated"; session_id: string; stage?: string; route?: string; mode?: string; handoff_status?: string }
+  | { type: "guest_message"; session_id: string; text: string | null }
+  | { type: "metrics_tick"; metrics: AdminMetrics }
+  | { type: "pong" };

@@ -14,6 +14,7 @@ from app.schemas.tools import (
     CalculatePriceIn,
     CheckAvailabilityIn,
     CreateBookingHoldIn,
+    EscalateIn,
     GetPolicyIn,
     GetRoomDetailsIn,
     IdentifyImageIn,
@@ -26,6 +27,7 @@ from app.tools.base import ToolContext, ToolFailure
 from app.tools.calculate_price import calculate_price
 from app.tools.check_availability import check_availability
 from app.tools.create_booking_hold import create_booking_hold
+from app.tools.escalate_to_human import escalate_to_human
 from app.tools.get_policy import get_policy
 from app.tools.get_room_details import get_room_details
 from app.tools.identify_property_from_image import identify_property_from_image
@@ -85,7 +87,7 @@ TOOLS: dict[str, ToolSpec] = {
         ToolSpec("get_policy", GetPolicyIn, get_policy),
         ToolSpec("create_booking_hold", CreateBookingHoldIn, create_booking_hold, writes=True),
         ToolSpec("identify_property_from_image", IdentifyImageIn, identify_property_from_image),
-        # 8 escalate_to_human -> Phase 8
+        ToolSpec("escalate_to_human", EscalateIn, escalate_to_human, writes=True),
     ]
 }
 

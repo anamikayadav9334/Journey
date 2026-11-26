@@ -46,7 +46,7 @@ export const initialChat: ChatState = {
 };
 
 export type ChatAction =
-  | { type: "loaded"; sessionId: string; messages: StoredMessage[]; trip: TripState }
+  | { type: "loaded"; sessionId: string; messages: StoredMessage[]; trip: TripState; staff?: string | null }
   | { type: "full"; message: string }
   | { type: "fatal"; message: string }
   | { type: "connection"; status: ConnectionStatus }
@@ -63,6 +63,7 @@ export function fromStored(m: StoredMessage, i: number): ChatMessage {
     chips: m.payload?.chips ?? [],
     tools: m.payload?.tools ?? [],
     imageUrl: m.payload?.image_url,
+    staffName: m.payload?.staff_name,
   };
 }
 
@@ -76,6 +77,7 @@ export function chatReducer(s: ChatState, a: ChatAction): ChatState {
         sessionId: a.sessionId,
         messages: [...a.messages.map(fromStored), ...s.messages.filter((m) => m.pending)],
         trip: a.trip,
+        staff: a.staff ?? null,
         error: null,
       };
     case "full":
@@ -140,7 +142,7 @@ function onServer(s: ChatState, msg: ServerMsg): ChatState {
         messages: [
           ...s.messages,
           { id: `staff-${s.messages.length}`, role: "staff", text: msg.text, cards: [], chips: [], tools: [],
-            staffName: s.staff ?? "Journey team" },
+            staffName: msg.name ?? s.staff ?? "Journey team" },
         ],
       };
     case "staff_left":

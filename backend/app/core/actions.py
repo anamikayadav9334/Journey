@@ -16,6 +16,7 @@ from app.core.ranking import Candidate, Criteria, Ranked, rank, relaxation_steps
 from app.schemas.tools import ToolResult
 from app.schemas.trip import HoldRef, PresentedOption, QuoteRef, TripState
 from app.services.catalog import Catalog
+from app.services.handoff import build_summary
 from app.tools.base import ToolContext
 from app.tools.registry import run_tool
 
@@ -36,6 +37,7 @@ class ExecCtx:
     chips: list[str] = field(default_factory=list)
     tool_log: list[dict] = field(default_factory=list)
     reply_hint: str | None = None  # template key the fallback should use
+    handoff: dict | None = None  # set when tool 8 opened a handoff this turn
 
     @property
     def session_id(self):
@@ -680,7 +682,17 @@ async def act_simple(ctx: ExecCtx, plan: Plan) -> None:
         )
         ctx.chips = ["Pay now (demo)"]
     elif plan.next_action == "escalate":
-        ctx.facts.add("handoff", reason=plan.params.get("reason"))
+        reason = plan.params.get("reason") or "asked_for_human"
+        r = await tool(
+            ctx,
+            "escalate_to_human",
+            session_id=ctx.session_id,
+            reason=reason,
+            summary=build_summary(s, ctx.catalog, reason),
+        )
+        if r.ok:
+            ctx.handoff = r.data
+        ctx.facts.add("handoff", reason=reason, opened=r.ok)
     elif plan.next_action == "ask_which_option":
         ctx.facts.add("which_option", options=[o.label for o in s.last_presented_options])
         ctx.chips = [o.label for o in s.last_presented_options][:4]

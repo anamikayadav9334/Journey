@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
+import Admin from "./pages/Admin";
 import Chat from "./pages/Chat";
 import Checkout from "./pages/Checkout";
 import PhotoReview from "./pages/PhotoReview";
@@ -15,7 +16,7 @@ export default function App() {
         <Route path="/properties" element={<Properties />} />
         <Route path="/property/:slug" element={<Property />} />
         <Route path="/checkout/:holdId" element={<Checkout />} />
-        <Route path="/admin" element={<Placeholder title="Admin dashboard" />} />
+        <Route path="/admin" element={<Admin />} />
         {import.meta.env.DEV && <Route path="/dev/photos" element={<PhotoReview />} />}
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>

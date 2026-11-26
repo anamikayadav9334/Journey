@@ -48,6 +48,7 @@ class TurnResult:
     cards: list[dict]
     state: dict
     trace: dict[str, Any] = field(default_factory=dict)
+    handoff: dict | None = None  # tool 8 opened a handoff -> push new_handoff to admins
 
     @property
     def tools(self) -> list[str]:
@@ -284,7 +285,9 @@ class Pipeline:
                     "rule": p.rule,
                     "ask_slot": p.ask_slot,
                 }
-            return TurnResult(str(turn_id), route.value, text_, chips[:4], ctx.cards, {})
+            return TurnResult(
+                str(turn_id), route.value, text_, chips[:4], ctx.cards, {}, handoff=ctx.handoff
+            )
 
         if route is Route.HUMAN:
             # Phase 8: forwarded to staff; the AI stays silent.
@@ -416,10 +419,13 @@ class Pipeline:
         if p.next_action == "escalate":
             events.append({"type": "handoff_requested", "data": p.params})
         await execute(ctx, p)
+        if p.next_action == "escalate":
+            # Fixed wording (17.2): nothing for the LLM to add, and it can't over-promise.
+            ok = bool(ctx.handoff)
+            reply = templates.FIXED["escalate"] if ok else templates.FIXED["escalate_failed"]
+            return done(reply, [], "template", p), new_state, guest_payload
 
         hint = ctx.reply_hint
-        if p.next_action == "escalate":
-            hint = "escalate"
         t1 = time.perf_counter()
         out = await respond(
             s.llm,

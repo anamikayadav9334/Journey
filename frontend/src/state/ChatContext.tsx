@@ -45,7 +45,7 @@ export function ChatProvider({ children }: { children: ReactNode }) {
 
     async function resync(id: string) {
       const view = await api.getSession(id);
-      if (!cancelled) dispatch({ type: "loaded", sessionId: id, messages: view.messages, trip: view.state });
+      if (!cancelled) dispatch({ type: "loaded", sessionId: id, messages: view.messages, trip: view.state, staff: view.staff_name });
     }
 
     async function boot() {

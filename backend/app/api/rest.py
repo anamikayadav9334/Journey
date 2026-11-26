@@ -81,6 +81,7 @@ async def get_session(session_id: uuid.UUID, st: AppState = Depends(get_state)) 
     return {
         "session_id": str(row.id),
         "mode": row.mode,
+        "staff_name": st.services.settings.staff_name if row.mode == "human" else None,
         "status": row.status,
         "state": state.model_dump(mode="json"),
         "messages": [

@@ -76,6 +76,14 @@ async def _turn(st: AppState, ws: WebSocket, sid: uuid.UUID, msg: dict) -> None:
                 "route": r.route,
             }
         )
+        if r.handoff and r.handoff.get("created"):
+            await st.registry.to_admins(
+                {
+                    "type": "new_handoff",
+                    "session_id": str(sid),
+                    "handoff_id": r.handoff["handoff_id"],
+                }
+            )
         if r.route == "human":
             await st.registry.to_admins(
                 {"type": "guest_message", "session_id": str(sid), "text": text}

@@ -1,23 +1,41 @@
-"""Admin REST (read-only in Phase 5; takeover/staff writes arrive in Phase 8 with
-the X-Admin-Passcode header). Section 18 + 21 dashboard metrics."""
+"""Admin REST (section 18 + 21). Reads are open (D11); takeover / hand back / staff
+messages need the X-Admin-Passcode header. Pushes go to guest + admin sockets."""
 
 import asyncio
+import hmac
 import uuid
 from datetime import datetime, time
 
 import structlog
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Header, Query
+from pydantic import BaseModel
 from sqlalchemy import Float, cast, distinct, func, select
 
+from app.api.errors import ApiError
 from app.api.state import AppState, get_state
 from app.core.dates import IST, today_ist
 from app.llm.budget import quota_day
-from app.models import Event, Hold, LlmUsageDaily, Message, Quote, TripStateRow
+from app.models import Event, Handoff, Hold, LlmUsageDaily, Message, Quote, TripStateRow
 from app.models import Session as SessionRow
+from app.services.handoff import OPEN, WAIT_TIMEOUT_S, HandoffError, handoff_view
 
 router = APIRouter()
 log = structlog.get_logger()
 METRICS_TICK_S = 10
+HANDOFF_TICK_S = 10
+
+
+def require_passcode(
+    x_admin_passcode: str | None = Header(None), st: AppState = Depends(get_state)
+) -> None:
+    expected = st.services.settings.admin_passcode
+    given = (x_admin_passcode or "").encode()
+    if not expected or not hmac.compare_digest(given, expected.encode()):
+        raise ApiError("UNAUTHORIZED", "Wrong or missing admin passcode.")
+
+
+class StaffMessageIn(BaseModel):
+    text: str
 
 
 def _today_start(now: datetime) -> datetime:
@@ -136,6 +154,14 @@ async def sessions(limit: int = Query(50, ge=1, le=200), st: AppState = Depends(
                 .limit(limit)
             )
         ).all()
+    ids = [sess.id for sess, _, _ in rows]
+    async with st.services.sm() as s:
+        open_h = (
+            await s.scalars(
+                select(Handoff).where(Handoff.session_id.in_(ids), Handoff.status.in_(OPEN))
+            )
+        ).all()
+    by_sid = {h.session_id: handoff_view(h) for h in open_h}
     out = []
     for sess, state, n in rows:
         state = state or {}
@@ -155,6 +181,7 @@ async def sessions(limit: int = Query(50, ge=1, le=200), st: AppState = Depends(
                 "check_in": state.get("check_in"),
                 "check_out": state.get("check_out"),
                 "quote_total_paise": (state.get("quote") or {}).get("total_paise"),
+                "handoff": by_sid.get(sess.id),
             }
         )
     return {"sessions": out}
@@ -217,6 +244,85 @@ async def events(
             for e in rows
         ]
     }
+
+
+@router.get("/handoffs")
+async def handoffs(st: AppState = Depends(get_state)) -> dict:
+    """Open handoffs (waiting + active) for the "Needs human" queue."""
+    return {"handoffs": await st.handoffs.queue()}
+
+
+async def _guarded(coro):
+    try:
+        return await coro
+    except HandoffError as e:
+        raise ApiError(e.code, e.message) from e
+
+
+async def _updated(st: AppState, sid: uuid.UUID, mode: str) -> None:
+    await st.registry.to_admins({"type": "session_updated", "session_id": str(sid), "mode": mode})
+
+
+@router.post("/sessions/{session_id}/takeover", dependencies=[Depends(require_passcode)])
+async def takeover(session_id: uuid.UUID, st: AppState = Depends(get_state)) -> dict:
+    h = await _guarded(st.handoffs.takeover(session_id))
+    await st.registry.to_session(session_id, {"type": "staff_joined", "name": h["staff_name"]})
+    await _updated(st, session_id, "human")
+    return h
+
+
+@router.post("/sessions/{session_id}/handback", dependencies=[Depends(require_passcode)])
+async def handback(session_id: uuid.UUID, st: AppState = Depends(get_state)) -> dict:
+    out = await _guarded(st.handoffs.handback(session_id))
+    await st.registry.to_session(session_id, {"type": "staff_left"})
+    await _updated(st, session_id, "ai")
+    return out
+
+
+@router.post("/sessions/{session_id}/message", dependencies=[Depends(require_passcode)])
+async def staff_message(
+    session_id: uuid.UUID, body: StaffMessageIn, st: AppState = Depends(get_state)
+) -> dict:
+    out = await _guarded(st.handoffs.staff_message(session_id, body.text))
+    await st.registry.to_session(
+        session_id, {"type": "staff_message", "text": out["text"], "name": out["name"]}
+    )
+    return out
+
+
+async def expire_handoffs(st: AppState, timeout_s: int = WAIT_TIMEOUT_S) -> int:
+    """One pass of the 2-minute rule; tells guests and admins. Returns how many timed out."""
+    expired = await st.handoffs.expire_waiting(timeout_s)
+    for x in expired:
+        sid = x["session_id"]
+        await st.registry.to_session(
+            sid,
+            {
+                "type": "assistant_message",
+                "turn_id": None,
+                "text": x["text"],
+                "cards": [],
+                "chips": [],
+                "tools": [],
+            },
+        )
+        await st.registry.to_admins(
+            {
+                "type": "session_updated",
+                "session_id": str(sid),
+                "handoff_status": "timed_out",
+            }
+        )
+    return len(expired)
+
+
+async def handoff_loop(st: AppState) -> None:
+    while True:
+        await asyncio.sleep(HANDOFF_TICK_S)
+        try:
+            await expire_handoffs(st)
+        except Exception as exc:
+            log.error("handoff_expiry_failed", error=str(exc))
 
 
 async def metrics_loop(st: AppState) -> None:

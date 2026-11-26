@@ -1,0 +1,23 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"6\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"next weekend\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Family Pool Villa at Casa Azul\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1150,
+    152
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"The Family Pool Villa at Casa Azul Villas is sold out for Fri 4 – Sun 6 Dec. To find options for your group of 6 adults, we changed it to split across two rooms. Here are available alternatives: Sea Breeze Cottages with Sea View Cottage at ₹27,776 total, and Pine Crest Lodge with Attic Loft at ₹33,152 total. Would you like to select one of these?\",\n  \"chips\": [\n    \"Hold the first one\",\n    \"Tell me about the second\"\n  ],\n  \"used_fact_ids\": [\n    \"F1\",\n    \"F7\",\n    \"F8\",\n    \"F9\",\n    \"F10\"\n  ]\n}",
+   "tokens": [
+    1769,
+    169
+   ]
+  }
+ ]
+}

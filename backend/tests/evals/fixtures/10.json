@@ -1,0 +1,50 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"destination.region\",\n      \"value\": \"North Goa\"\n    },\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"11 to 13 December\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1155,
+    183
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"For Fri 11 \\u2013 Sun 13 Dec for 2 adults, I found two great options. First is the Courtyard Room at Palm Shade Villa for \\u2013 total \\u2013 for 2 nights. Second is the Garden Suite at Casa Azul Villas for \\u2013 total \\u2013 for 2 nights. Would you like to hold the first one for 24 hours?\", \"chips\": [\"Hold the first one\", \"Tell me about the second\"], \"used_fact_ids\": [\"F1\", \"F3\", \"F4\"]}",
+   "tokens": [
+    1350,
+    137
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"select\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"anaphora\",\n    \"value\": \"Whichever is better\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1458,
+    90
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"For Fri 11 – Sun 13 Dec for 2 adults, I recommend the Courtyard Room at Palm Shade Villa. The rooms total is ₹14,950 for 2 nights, with Taxes (demo rate 12%) of ₹1,794, bringing the total to ₹16,744. It is pet friendly with a garden and free wifi. Would you like to hold this for 24 hours?\", \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"], \"used_fact_ids\": [\"F1\", \"F3\"]}",
+   "tokens": [
+    1098,
+    134
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"For Fri 11 – Sun 13 Dec for 2 adults, I recommend the Courtyard Room at Palm Shade Villa. The rooms total is ₹14,950 for 2 nights, with Taxes (demo rate 12%) of ₹1,794, bringing the total to ₹16,744. It includes ac, garden, pet friendly, and wifi. Would you like to hold this for 24 hours?\", \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"], \"used_fact_ids\": [\"F1\", \"F3\"]}",
+   "tokens": [
+    1252,
+    135
+   ]
+  }
+ ]
+}

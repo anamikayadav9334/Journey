@@ -192,6 +192,11 @@ def _derive(state: TripState) -> None:
     state.missing = missing
 
 
+def derive(state: TripState) -> None:
+    """Recompute nights + missing slots after a code-side change."""
+    _derive(state)
+
+
 def _invalidate(state: TripState, changed: list[str]) -> None:
     """Side effects of section 8.2."""
     if any(p.startswith("destination.") for p in changed):

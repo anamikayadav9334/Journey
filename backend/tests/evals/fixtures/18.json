@@ -1,0 +1,32 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"Friday 11 December for 1 night\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Haveli Rajwada\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1159,
+    158
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"Haveli Rajwada requires a minimum stay of 2 nights, so it is not available for just 1 night on Fri 11 – Sat 12 Dec. Would you like to make it 2 nights or change your dates?\",\n  \"chips\": [\"Make it 2 nights\", \"Change dates\"],\n  \"used_fact_ids\": [\"F1\", \"F2\", \"F3\"]\n}",
+   "tokens": [
+    813,
+    97
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"Haveli Rajwada requires a minimum stay of 2 nights, so it is not available for your 1 night stay. Would you like to make it 2 nights or change your dates?\", \"chips\": [\"Make it 2 nights\", \"Change dates\"], \"used_fact_ids\": [\"F1\", \"F2\", \"F3\"]}",
+   "tokens": [
+    929,
+    77
+   ]
+  }
+ ]
+}

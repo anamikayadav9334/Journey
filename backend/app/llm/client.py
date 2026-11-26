@@ -248,6 +248,8 @@ class GeminiBackend:
                 raise BackendError("bad_request", msg[:200]) from None
             except (TimeoutError, ConnectionError, OSError) as e:
                 raise BackendError("unavailable", type(e).__name__) from None
+            except Exception as e:  # SDK transport errors (e.g. httpx ConnectError, DNS)
+                raise BackendError("unavailable", type(e).__name__) from None
             text = r.text or ""
             if not text.strip():
                 raise BackendError("unavailable", "empty response")

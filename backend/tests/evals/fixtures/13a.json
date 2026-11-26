@@ -1,0 +1,38 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "unavailable"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "unavailable"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "unavailable"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"ocr_text\": \"CASA AZUL\",\n  \"tags\": [\n    \"villa\",\n    \"pool\",\n    \"private_pool\",\n    \"sea_view\",\n    \"rustic\"\n  ],\n  \"is_property_photo\": true\n}",
+   "tokens": [
+    1251,
+    64
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"That photo is of Casa Azul Villas in Anjuna. To help you plan your stay, what dates are you looking at?\",\n  \"chips\": [\"This weekend\", \"Next weekend\", \"Pick exact dates\"],\n  \"used_fact_ids\": [\"F1\", \"F2\", \"F3\"]\n}",
+   "tokens": [
+    810,
+    73
+   ]
+  }
+ ]
+}

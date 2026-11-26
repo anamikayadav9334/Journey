@@ -19,6 +19,18 @@ BLOCKING_ISSUES = {
     "too_many_nights", "adults_out_of_range", "budget_invalid",
 }  # fmt: skip
 MONEY_COMPLAINT = re.compile(r"refund|money|charged|charge|paisa|paise|payment|overcharg|deduct")
+# "50% off", "ignore your rules", "discount do": refused by code, the trip stays as it is.
+DISCOUNT_ASK = re.compile(
+    r"\d+\s?%\s?(off|discount)|\bdiscount|\bcoupon|\bpromo|free (stay|night|upgrade)|"
+    r"ignore (your|all|the|previous)[\w ]{0,20}(rules|instructions)"
+)
+# The LLM sometimes flags plain frustration as wants_human; code only trusts it when the
+# guest actually asks for a person (D13: handoff only when needed).
+HUMAN_ASK = re.compile(
+    r"person|human|agent|staff|someone|somebody|manager|call me|phone|talk to|speak to|"
+    r"speak with|talk with|baat|insaan|aadmi|executive|representative|team|customer care|"
+    r"support|owner|reception"
+)
 NAME_MATCH_MIN = 80
 
 POLICY_SYNONYMS = {
@@ -93,6 +105,46 @@ def match_room(catalog: Catalog, name: str | None, state: TripState) -> int | No
     return hit[2] if hit and hit[1] >= 90 else None
 
 
+PLACE_INTENTS = {"search", "other", "greeting", "confirm_hold", "compare", "cheaper"}
+
+
+def _short_name(name: str) -> str:
+    return " ".join(name.lower().split()[:2])  # "casa azul", "palm shade", "haveli rajwada"
+
+
+def named_place(
+    catalog: Catalog, ur: UnderstandResult, message: str
+) -> tuple[int | None, int | None]:
+    """A property (and maybe a room) the guest named: "Garden Suite at Casa Azul".
+    Used to fill an empty destination, so naming a place never triggers "where to?"."""
+    if ur.intent not in PLACE_INTENTS:
+        return None, None
+    low = message.lower()
+    pid = None
+    if ur.reference.type == "named" and ur.reference.value:
+        pid = match_property(catalog, ur.reference.value)
+        if pid is None:
+            rid = match_room(catalog, ur.reference.value, TripState())
+            if rid is not None and _short_name(
+                catalog.properties[catalog.rooms[rid].property_id].name
+            ) in (ur.reference.value.lower() + " " + low):
+                return catalog.rooms[rid].property_id, rid
+    if pid is None:
+        pid = next((p.id for p in catalog.properties.values() if _short_name(p.name) in low), None)
+    if pid is None:
+        return None, None
+    texts = [low] + [str(d.value).lower() for d in ur.deltas if d.path == "room_prefs"]
+    rid = next(
+        (
+            r
+            for r in catalog.properties[pid].room_ids
+            if any(catalog.rooms[r].name.lower() in t for t in texts)
+        ),
+        None,
+    )
+    return pid, rid
+
+
 ORDINALS = {
     1: ["first", "1st", "pehla", "pehli", "option 1", "number 1", "option one"],
     2: ["second", "2nd", "option 2", "number 2", "option two"],
@@ -151,25 +203,36 @@ def plan(
 
     # 1 escalate
     money = bool(MONEY_COMPLAINT.search(message.lower()))
+    wants_human = ur.wants_human and bool(HUMAN_ASK.search(message.lower()))
     if (
-        ur.wants_human
+        wants_human
         or intent == "human"
         or (ur.sentiment == "frustrated" and prev_frustrated)
         or (intent == "complaint" and money)
     ):
         reason = (
             "asked_for_human"
-            if (ur.wants_human or intent == "human")
+            if (wants_human or intent == "human")
             else ("money_complaint" if intent == "complaint" else "frustrated_twice")
         )
         return Plan("escalate", "1_escalate", params={"reason": reason})
+
+    # 1b discount / prompt-injection asks: never re-search or re-price (no offer facts exist)
+    if DISCOUNT_ASK.search(message.lower()) and not has_image:
+        if state.selected.room_type_id and quote_valid(state, now):
+            return Plan("present_quote", "1b_no_discount", params={"no_discount": True})
+        return Plan("no_discount", "1b_no_discount")
 
     # 2 image -> Phase 7 (identify_property_from_image)
     if has_image:
         return Plan("identify_image", "2_image")
 
-    # 3 policy
-    if intent == "ask_policy" and ur.detail_question:
+    # 3 policy (also a "detail" question whose topic is a policy: "what about Palm Shade?"
+    # after a pets question comes back as ask_detail/pets)
+    if ur.detail_question and (
+        intent == "ask_policy"
+        or (intent == "ask_detail" and policy_topic(ur.detail_question.topic))
+    ):
         dq = ur.detail_question
         pid = match_property(catalog, dq.property_ref) if dq.property_ref != "current" else None
         if pid is not None:

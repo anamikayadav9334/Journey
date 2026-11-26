@@ -1,0 +1,23 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"5\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"11 to 13 December\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Garden Suite at Casa Azul\"\n  },\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1160,
+    147
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"The Garden Suite at Casa Azul Villas sleeps 2, but you have 5 guests, so it is too small. Instead, I can offer the Family Pool Villa for Fri 11 – Sun 13 Dec, which sleeps 6 and totals ₹58,240 including taxes. Would you like to book this option?\", \"chips\": [\"Book the Family Pool Villa\", \"Change guests\"], \"used_fact_ids\": [\"F1\", \"F2\", \"F3\", \"F4\"]}",
+   "tokens": [
+    1016,
+    110
+   ]
+  }
+ ]
+}

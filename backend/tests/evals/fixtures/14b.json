@@ -1,0 +1,32 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"intent\": \"complaint\", \"deltas\": [], \"date_expressions\": [], \"reference\": {\"type\": \"none\"}, \"language\": \"en\", \"sentiment\": \"frustrated\", \"wants_human\": false}",
+   "tokens": [
+    1151,
+    48
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I am so sorry for the frustration. Let me get a human team member to step in and help you right away.\", \"chips\": [\"Talk to a human\"], \"used_fact_ids\": []}",
+   "tokens": [
+    766,
+    46
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"complaint\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"frustrated\",\n  \"wants_human\": true\n}",
+   "tokens": [
+    1209,
+    85
+   ]
+  }
+ ]
+}

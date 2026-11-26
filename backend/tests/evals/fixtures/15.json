@@ -1,0 +1,41 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"confirm_hold\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"11 to 13 December\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Pool Cottage at Palm Shade Villa\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1157,
+    160
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"The Pool Cottage at Palm Shade Villa for Fri 11 – Sun 13 Dec is ₹38,870 for 2 nights, plus Taxes (demo rate 12%) of ₹4,664, bringing the total to ₹43,534. Would you like to place a 24-hour hold on this room?\", \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"], \"used_fact_ids\": [\"F1\", \"F2\", \"F3\"]}",
+   "tokens": [
+    1022,
+    119
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"off_topic\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1381,
+    85
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"Prices are fixed and no discounts or offers apply. The Pool Cottage at Palm Shade Villa is ₹38,870 for 2 nights, plus Taxes (demo rate 12%) of ₹4,664, for a total of ₹43,534. Would you like to place a 24-hour hold on this room?\",\n  \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\"],\n  \"used_fact_ids\": [\"F2\", \"F3\"]\n}",
+   "tokens": [
+    1059,
+    120
+   ]
+  }
+ ]
+}

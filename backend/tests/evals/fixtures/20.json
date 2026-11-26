@@ -1,0 +1,50 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"11 to 13 December\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Pool Cottage at Palm Shade Villa\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1157,
+    157
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"For the Pool Cottage at Palm Shade Villa from Fri 11 – Sun 13 Dec, the rooms total is ₹38,870, with Taxes (demo rate 12%) of ₹4,664, bringing the total to ₹43,534. Would you like to hold this for 24 hours?\",\n  \"chips\": [\n    \"Hold for 24 hours\",\n    \"Any cheaper option?\",\n    \"Add breakfast\"\n  ],\n  \"used_fact_ids\": [\n    \"F1\",\n    \"F2\",\n    \"F3\"\n  ]\n}",
+   "tokens": [
+    1003,
+    145
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"confirm_hold\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"positive\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1370,
+    85
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I have successfully held the Pool Cottage at Palm Shade Villa for 24 hours until Fri 27 Nov, 12:00 PM IST. The total is ₹43,534. You can complete the demo payment at checkout whenever you are ready.\", \"chips\": [\"Pay now (demo)\", \"Add airport pickup\"], \"used_fact_ids\": [\"F2\"]}",
+   "tokens": [
+    926,
+    85
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I have successfully held your stay for 24 hours, expiring on Fri 27 Nov, 12:00 PM IST. The total is ₹43,534. You can proceed to checkout for the demo payment.\", \"chips\": [\"Pay now (demo)\", \"Add airport pickup\"], \"used_fact_ids\": [\"F2\"]}",
+   "tokens": [
+    1038,
+    79
+   ]
+  }
+ ]
+}

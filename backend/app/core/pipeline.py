@@ -20,7 +20,7 @@ from app.core import state as state_mod
 from app.core import templates
 from app.core.actions import ExecCtx, execute
 from app.core.facts import trip_fact
-from app.core.planner import Plan, plan
+from app.core.planner import Plan, named_place, plan
 from app.core.respond import respond
 from app.core.router import Route, choose_route
 from app.core.understand import understand
@@ -28,7 +28,7 @@ from app.core.vision import describe_image
 from app.llm.client import LLMUnavailable
 from app.models import Event, Message, Session, TripStateRow
 from app.models import Image as ImageRow
-from app.schemas.understand import UnderstandResult
+from app.schemas.understand import Reference, UnderstandResult
 from app.services.audit import add_event
 from app.services.images import image_path
 from app.services.runtime import Services
@@ -395,12 +395,30 @@ class Pipeline:
         )
         new_state = merged.state
         new_state.language = ur.language
+        if not (new_state.destination.region or new_state.destination.area):
+            # "Garden Suite at Casa Azul": the name tells us where (code, not the LLM)
+            pid, rid = named_place(catalog, ur, text)
+            if pid is not None:
+                prop = catalog.properties[pid]
+                new_state.destination.region = prop.region
+                new_state.destination.area = prop.area
+                new_state.selected.property_id = pid
+                if rid is not None:
+                    new_state.selected.room_type_id = rid
+                    ur.reference = Reference(
+                        type="named", value=f"{prop.name} {catalog.rooms[rid].name}"
+                    )
+                state_mod.derive(new_state)
+                merged.changed.append("destination")
+                trace["named_place"] = {"property_id": pid, "room_type_id": rid}
         ctx.state = new_state
         room_limits, min_stay = None, None
         if new_state.selected.room_type_id:
             r = catalog.rooms[new_state.selected.room_type_id]
             room_limits = state_mod.RoomLimits(r.id, r.capacity_adults, r.capacity_total)
             min_stay = catalog.properties[r.property_id].min_stay
+        elif new_state.selected.property_id in catalog.properties:
+            min_stay = catalog.properties[new_state.selected.property_id].min_stay
         issues = merged.issues + state_mod.validate(
             new_state, today=ctx.today, room=room_limits, min_stay=min_stay
         )

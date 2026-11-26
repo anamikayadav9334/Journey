@@ -1,0 +1,14 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"human\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"none\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": true\n}",
+   "tokens": [
+    1145,
+    77
+   ]
+  }
+ ]
+}

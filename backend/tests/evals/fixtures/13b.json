@@ -1,0 +1,43 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "rate_limited"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "rate_limited"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "rate_limited"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"ocr_text\": \"\",\n  \"tags\": [\n    \"pool\",\n    \"garden\"\n  ],\n  \"is_property_photo\": true\n}",
+   "tokens": [
+    1294,
+    40
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "error": "unavailable"
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I can't tell exactly which place it is, but Casa Azul Villas and Palm Shade Villa in North Goa look similar with their garden and pool. Would you like details on one of them?\", \"chips\": [\"Tell me about Casa Azul Villas\", \"Tell me about Palm Shade Villa\"], \"used_fact_ids\": [\"F2\"]}",
+   "tokens": [
+    783,
+    73
+   ]
+  }
+ ]
+}

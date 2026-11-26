@@ -6,12 +6,14 @@ Every number a guest will see comes from a tool result placed into FACTS here.
 import time
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime
+from decimal import Decimal
 from math import ceil
 from typing import Any
 
 from app.core.dates import IST, format_range
 from app.core.facts import Facts, inr, words
 from app.core.planner import Plan
+from app.core.pricing import round_rupee
 from app.core.ranking import Candidate, Criteria, Ranked, rank, relaxation_steps
 from app.schemas.tools import ToolResult
 from app.schemas.trip import HoldRef, PresentedOption, QuoteRef, TripState
@@ -42,6 +44,11 @@ class ExecCtx:
     @property
     def session_id(self):
         return self.tools.session_id
+
+
+def avg_per_night(rooms_paise: int, n_nights: int) -> int:
+    """Average nightly room price, rounded half-up to a whole rupee (displayable)."""
+    return round_rupee(Decimal(rooms_paise) / max(1, n_nights))
 
 
 # ---------------------------------------------------------------- tool helper
@@ -330,7 +337,9 @@ async def present(
             sleeps=details.capacity_total,
             bedrooms=details.bedrooms,
             amenities=[words(a) for a in sorted(c.amenities)],
-            per_night_avg=inr(q["breakdown"]["rooms_paise"] // max(1, q["breakdown"]["n_nights"])),
+            per_night_avg=inr(
+                avg_per_night(q["breakdown"]["rooms_paise"], q["breakdown"]["n_nights"])
+            ),
             over_budget=r.over_budget,
             score=r.score,
         )
@@ -404,6 +413,20 @@ async def act_reprice(ctx: ExecCtx, plan: Plan) -> None:
     total = (g.adults or 1) + max(g.children, len(g.children_ages))
     if total > room.capacity_total or (g.adults or 1) > room.capacity_adults:
         await act_explain_capacity(ctx, plan)
+        return
+    need = _min_stay_violation(ctx, room.property_id, s.check_in, s.check_out)
+    if need:
+        # Eval 18: a named room must respect the property's minimum stay (no 1-night quote)
+        s.quote = None
+        ctx.facts.add(
+            "min_stay",
+            property=ctx.catalog.properties[room.property_id].name,
+            min_nights=need,
+            requested_nights=(s.check_out - s.check_in).days,
+        )
+        ctx.facts.add("no_match", destination=ctx.catalog.properties[room.property_id].name)
+        ctx.chips = [f"Make it {need} nights", "Change dates"]
+        ctx.reply_hint = "no_match"
         return
     av = await tool(
         ctx,
@@ -528,7 +551,7 @@ async def act_cheaper(ctx: ExecCtx, plan: Plan) -> None:
     current = None
     if s.quote:
         b = s.quote.breakdown
-        current = b["rooms_paise"] // max(1, b["n_nights"])
+        current = avg_per_night(b["rooms_paise"], b["n_nights"])
     crit = criteria(s, ctx.catalog)
     if current is None:
         await act_recommend(ctx, plan)
@@ -662,6 +685,8 @@ async def act_explain_issue(ctx: ExecCtx, plan: Plan) -> None:
 
 async def act_present_quote(ctx: ExecCtx, plan: Plan) -> None:
     s = ctx.state
+    if plan.params.get("no_discount"):
+        ctx.facts.add("no_discount", note="Prices are fixed. No discounts or offers apply.")
     q = {
         "quote_id": s.quote.quote_id,
         "total_paise": s.quote.total_paise,
@@ -670,6 +695,11 @@ async def act_present_quote(ctx: ExecCtx, plan: Plan) -> None:
     ctx.facts.add("quote", **price_fact_data(q))
     ctx.chips = ["Hold for 24 hours", "Any cheaper option?"]
     ctx.reply_hint = "quote"
+
+
+async def act_no_discount(ctx: ExecCtx, plan: Plan) -> None:
+    ctx.facts.add("no_discount", note="Prices are fixed. No discounts or offers apply.")
+    ctx.reply_hint = "no_discount"
 
 
 async def act_simple(ctx: ExecCtx, plan: Plan) -> None:
@@ -802,6 +832,7 @@ HANDLERS = {
     "ask_slot": act_ask_slot,
     "explain_issue": act_explain_issue,
     "present_quote": act_present_quote,
+    "no_discount": act_no_discount,
 }
 
 

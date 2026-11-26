@@ -19,7 +19,10 @@ NEXT_STEP_GUIDE = {
     "fact exists say exactly what changed. Ask if they'd like to hold option 1 for 24 hours.",
     "sold_out_alternative": "Say the requested room is sold out for those dates, then present "
     "the alternatives and what changed. Ask which they'd like.",
-    "quote": "Give the price breakdown (rooms, add-ons, taxes with its label, total). If "
+    "no_discount": "Politely say prices are fixed and there are no discounts or offers. Then "
+    "offer to keep helping with their trip.",
+    "quote": "If a no_discount fact exists, first say politely that prices are fixed and no "
+    "discounts apply. Give the price breakdown (rooms, add-ons, taxes with its label, total). If "
     "why_best is true, say briefly why it is the better pick using facts. Offer the 24 h hold.",
     "hold": "Confirm the hold, total and expiry time. Tell them they can pay (demo) at checkout.",
     "hold_exists": "Remind them of the existing hold and its expiry; point to checkout.",

@@ -1,0 +1,41 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"destination.region\",\n      \"value\": \"North Goa\"\n    },\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    },\n    {\n      \"op\": \"set\",\n      \"path\": \"room_prefs\",\n      \"value\": \"villa\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"this weekend\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1150,
+    210
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I found two options for you for Fri 27 – Sun 29 Nov for 2 adults: Courtyard Room at Palm Shade Villa for 2 nights for a total of ₹16,744, and Garden Suite at Casa Azul Villas for 2 nights for a total of ₹19,936. Would you like to hold the first one for 24 hours?\", \"chips\": [\"Hold the first one\", \"Tell me about the second\"], \"used_fact_ids\": [\"F1\", \"F3\", \"F4\"]}",
+   "tokens": [
+    1347,
+    121
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"refine\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"4\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"extend\",\n      \"text\": \"one more night\",\n      \"nights_delta\": 1\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1462,
+    156
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"The Courtyard Room at Palm Shade Villa sleeps 2, but you have 4 guests. To accommodate everyone, we can switch to the Pool Cottage for a total of ₹62,462, or book two Courtyard Rooms for a total of ₹48,048 for Fri 27 – Mon 30 Nov. Which would you prefer?\", \"chips\": [\"Book the Pool Cottage\", \"Two Courtyard Rooms\", \"Change guests\"], \"used_fact_ids\": [\"F1\", \"F2\", \"F4\", \"F5\"]}",
+   "tokens": [
+    1294,
+    122
+   ]
+  }
+ ]
+}

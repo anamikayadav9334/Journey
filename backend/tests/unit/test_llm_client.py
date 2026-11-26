@@ -219,3 +219,27 @@ async def test_rate_limited_locally_goes_to_fallback():
 def test_vision_falls_back_to_respond_model():
     c, _ = make_client({})
     assert c.chain("vision")[0] == "flash"
+
+
+async def test_gemini_transport_error_becomes_unavailable():
+    """A DNS / connect failure inside the SDK must be a retryable BackendError, not a crash."""
+    from app.llm.client import BackendError, GeminiBackend, LLMRequest
+
+    class ConnectError(Exception):  # stands in for httpx's (not an OSError subclass)
+        pass
+
+    gb = GeminiBackend.__new__(GeminiBackend)
+    gb._thinking_budget = -1
+    gb._no_thinking_cfg = set()
+
+    async def boom(**_):
+        raise ConnectError("nodename nor servname provided")
+
+    gb._client = type("C", (), {"aio": type("A", (), {"models": type("M", (), {
+        "generate_content": staticmethod(boom)})})})()  # fmt: skip
+    try:
+        await gb.generate("m", LLMRequest(step="understand", system="s", contents=["hi"]))
+    except BackendError as e:
+        assert e.kind == "unavailable"
+    else:
+        raise AssertionError("expected BackendError")

@@ -1,0 +1,46 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "error": "unavailable"
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    },\n    {\n      \"op\": \"add\",\n      \"path\": \"amenities_required\",\n      \"value\": \"private_pool\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"11 to 13 December\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Casa Azul\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1157,
+    188
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"Casa Azul Villas has the Private Pool Villa available for Fri 11 – Sun 13 Dec (2 nights). The rate is ₹37,000, taxes (demo rate 12%) are ₹4,440, bringing the total to ₹41,440. Would you like to hold this for 24 hours?\", \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"], \"used_fact_ids\": [\"F1\", \"F2\", \"F3\"]}",
+   "tokens": [
+    1009,
+    118
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"ask_detail\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"none\"\n  },\n  \"detail_question\": {\n    \"topic\": \"pool_heating\",\n    \"property_ref\": \"current\"\n  },\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1383,
+    102
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I don't have that detail about whether the pool is heated. Would you like me to check with the property for you?\", \"chips\": [\"Yes, please check\", \"No problem\"], \"used_fact_ids\": [\"F2\"]}",
+   "tokens": [
+    931,
+    54
+   ]
+  }
+ ]
+}

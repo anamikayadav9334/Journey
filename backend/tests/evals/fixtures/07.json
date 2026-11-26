@@ -1,0 +1,50 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"ask_policy\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Casa Azul Villas\"\n  },\n  \"detail_question\": {\n    \"topic\": \"pets\",\n    \"property_ref\": \"Casa Azul Villas\"\n  },\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1148,
+    111
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"At Casa Azul Villas, pets are not allowed.\",\n  \"chips\": [\"Find a pet-friendly stay\", \"Search by destination\"],\n  \"used_fact_ids\": [\n    \"F2\"\n  ]\n}",
+   "tokens": [
+    734,
+    56
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"ask_detail\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"named\",\n    \"value\": \"Palm Shade Villa\"\n  },\n  \"detail_question\": {\n    \"topic\": \"pets\",\n    \"property_ref\": \"Palm Shade Villa\"\n  },\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1185,
+    111
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"At Palm Shade Villa, small pets are allowed for a fee of ₹1,000 per stay. Would you like to check availability for Palm Shade Villa?\",\n  \"chips\": [\n    \"Check availability\",\n    \"Ask another question\"\n  ],\n  \"used_fact_ids\": [\n    \"F2\"\n  ]\n}",
+   "tokens": [
+    783,
+    83
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"At Palm Shade Villa, small pets are allowed for a fee of ₹1,000 per stay. Where would you like to stay?\", \"chips\": [\"Palm Shade Villa\", \"Ask another question\"], \"used_fact_ids\": [\"F2\"]}",
+   "tokens": [
+    886,
+    57
+   ]
+  }
+ ]
+}

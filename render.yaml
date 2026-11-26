@@ -1,0 +1,45 @@
+# Render Blueprint (section 27): one free web service in Singapore, next to Neon.
+# Secrets are "sync: false" -> you type them in the Render dashboard; never commit them.
+services:
+  - type: web
+    name: journey
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: >-
+      cd frontend && npm ci && npm run build &&
+      cd ../backend && pip install -r requirements.txt &&
+      alembic upgrade head && python -m seed.seed
+    startCommand: cd backend && uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.1"
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL # Neon journey_prod (Singapore) connection string
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: LLM_MODEL_UNDERSTAND
+        value: gemini-3.5-flash-lite
+      - key: LLM_MODEL_RESPOND
+        value: gemini-3.5-flash-lite
+      - key: LLM_MODEL_VISION
+        value: gemini-3.5-flash
+      - key: LLM_MODEL_FALLBACK
+        value: gemini-3.5-flash
+      - key: ADMIN_PASSCODE
+        sync: false
+      - key: IP_HASH_SECRET
+        generateValue: true
+      - key: DAILY_TOKEN_BUDGET
+        value: "200000"
+      - key: TAX_RATE_PCT
+        value: "12"
+      - key: SESSION_CAP
+        value: "5"

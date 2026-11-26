@@ -1,0 +1,23 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"off_topic\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1145,
+    85
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"I can only help you find and book our stays, but I would love to help you plan a trip. Where would you like to go?\",\n  \"chips\": [\n    \"Alleppey\",\n    \"Manali\",\n    \"North Goa\",\n    \"South Goa\"\n  ],\n  \"used_fact_ids\": [\n    \"F1\",\n    \"F2\"\n  ]\n}",
+   "tokens": [
+    760,
+    97
+   ]
+  }
+ ]
+}

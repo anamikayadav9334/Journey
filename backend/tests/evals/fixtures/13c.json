@@ -1,0 +1,33 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "rate_limited"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash",
+   "error": "timeout"
+  },
+  {
+   "step": "vision",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"ocr_text\": \"INVOICE #4471 Office chairs x 4 Printer paper x 10 Total due: 12,450\",\n  \"tags\": [],\n  \"is_property_photo\": false\n}",
+   "tokens": [
+    1307,
+    57
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"That doesn't look like a place to stay. What kind of trip are you planning?\", \"chips\": [\"Alleppey\", \"Manali\", \"North Goa\", \"South Goa\"], \"used_fact_ids\": [\"F1\", \"F2\"]}",
+   "tokens": [
+    717,
+    58
+   ]
+  }
+ ]
+}

@@ -41,6 +41,8 @@ jobs:
       - name: Migrate + seed twice (idempotency smoke)
         run: alembic upgrade head && python -m seed.seed && python -m seed.seed
       - run: pytest -q
+      - name: Evals (replay recorded LLM answers)
+        run: pytest -m eval -q
 
   frontend:
     runs-on: ubuntu-latest

@@ -1,0 +1,23 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"4\"\n    },\n    {\n      \"op\": \"add\",\n      \"path\": \"amenities_required\",\n      \"value\": \"private_pool\"\n    },\n    {\n      \"op\": \"set\",\n      \"path\": \"budget.max_per_night_rupees\",\n      \"value\": \"20000\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"next weekend\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"hinglish\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1156,
+    224
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"Namaste! Aap Goa mein kis jagah par rehna chahenge - North Goa ya South Goa?\", \"chips\": [\"North Goa\", \"South Goa\", \"Alleppey\", \"Manali\"], \"used_fact_ids\": [\"F1\", \"F2\"]}",
+   "tokens": [
+    813,
+    60
+   ]
+  }
+ ]
+}

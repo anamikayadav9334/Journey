@@ -1,0 +1,77 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"destination.region\",\n      \"value\": \"Udaipur\"\n    },\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"this weekend\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1147,
+    179
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I found options in Udaipur for Fri 27 – Sun 29 Nov for 2 adults. First is the Heritage Room at Haveli Rajwada for 2 nights with a total of ₹17,472. We also have the Jharokha Suite for 2 nights with a total of ₹32,480. Would you like to hold option 1 for 24 hours?\", \"chips\": [\"Hold the first one\", \"Tell me about the second\"], \"used_fact_ids\": [\"F1\", \"F3\", \"F4\"]}",
+   "tokens": [
+    1307,
+    126
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"refine\",\n  \"deltas\": [],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"kal for 3 nights\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"hinglish\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1466,
+    114
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"Haveli Rajwada mein Heritage Room ke liye Fri 27 – Mon 30 Nov (3 nights) ka price breakdown hai: rooms_total ₹23,400, Taxes (demo rate 12%) ₹2,808, aur total ₹26,208. Kya aap ise 24 hours ke liye hold karna chahenge?\", \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"], \"used_fact_ids\": [\"F1\", \"F2\", \"F3\"]}",
+   "tokens": [
+    1099,
+    122
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"refine\",\n  \"deltas\": [],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"next weekend\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1585,
+    110
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"For Fri 4 – Sun 6 Dec, the Heritage Room at Haveli Rajwada for 2 nights comes to a room total of ₹15,600, Taxes (demo rate 12%) of ₹1,872, making a total of ₹17,472. Would you like to hold this for 24 hours?\", \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"], \"used_fact_ids\": [\"F1\", \"F3\"]}",
+   "tokens": [
+    1203,
+    116
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"refine\",\n  \"deltas\": [],\n  \"date_expressions\": [\n    {\n      \"kind\": \"check_out\",\n      \"text\": \"till the 13th\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1685,
+    116
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"text\": \"For Fri 4 – Sun 13 Dec, the Heritage Room at Haveli Rajwada for 9 nights comes to a room total of ₹70,200, Taxes (demo rate 12%) of ₹8,424, making a total of ₹78,624. Would you like to hold this for 24 hours?\",\n  \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"],\n  \"used_fact_ids\": [\"F1\", \"F2\", \"F3\"]\n}",
+   "tokens": [
+    1197,
+    130
+   ]
+  }
+ ]
+}

@@ -32,6 +32,7 @@ FIXED = {
     "escalate_failed": "Sorry, I couldn't reach our team just now. Please try again in a moment.",
     "off_topic": "I can only help with stays at our properties. Shall we plan a trip?",
     "small_talk": "You're welcome! Anything else for your trip?",
+    "no_discount": "Sorry, our prices are fixed and there are no discounts or offers.",
     "human_mode": "Our team member will reply here shortly.",
     "degraded": "I'm in a limited mode right now, so I can only answer simple questions.",
     "image_unreadable": "Sorry, I couldn't look at that photo just now. Could you tell me what "
@@ -45,6 +46,12 @@ def _opt_line(o: dict) -> str:
     if o.get("units", 1) > 1:
         line += f" ({o['units']} rooms)"
     return line
+
+
+def _without(facts: Facts, kind: str) -> Facts:
+    out = Facts()
+    out.items = [f for f in facts.items if f.get("type") != kind]
+    return out
 
 
 def render(hint: str | None, facts: Facts, language: str = "en") -> str:
@@ -75,6 +82,8 @@ def render(hint: str | None, facts: Facts, language: str = "en") -> str:
         return "\n".join(parts)
     if hint == "quote":
         q = facts.first("quote")
+        if facts.first("no_discount"):
+            return FIXED["no_discount"] + " " + render("quote", _without(facts, "no_discount"))
         return (
             f"{q['property']} – {q['room']} for {q['dates']}: rooms {q['rooms_total']}, "
             f"{q['tax_label']} {q['tax']}, total {q['total']}. "

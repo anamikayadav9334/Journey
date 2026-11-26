@@ -1,0 +1,41 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"destination.region\",\n      \"value\": \"North Goa\"\n    },\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"from 11 to 13 December\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1155,
+    186
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"For Fri 11 – Sun 13 Dec for 2 adults, I found two great options. First is the Courtyard Room at Palm Shade Villa in Assagao for ₹16,744 total for 2 nights. Second is the Garden Suite at Casa Azul Villas in Anjuna for ₹19,936 total for 2 nights. Would you like to hold the first one for 24 hours?\", \"chips\": [\"Hold the first one\", \"Tell me about the second\"], \"used_fact_ids\": [\"F1\", \"F3\", \"F4\"]}",
+   "tokens": [
+    1350,
+    129
+   ]
+  },
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"other_option\",\n  \"deltas\": [],\n  \"date_expressions\": [],\n  \"reference\": {\n    \"type\": \"anaphora\",\n    \"value\": \"the other one\"\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1476,
+    91
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"The Garden Suite at Casa Azul Villas for Fri 11 – Sun 13 Dec is ₹17,800 for the rooms, plus Taxes (demo rate 12%) of ₹2,136, bringing the total to ₹19,936. Would you like to hold this option for 24 hours?\", \"chips\": [\"Hold for 24 hours\", \"Any cheaper option?\", \"Add breakfast\"], \"used_fact_ids\": [\"F3\"]}",
+   "tokens": [
+    1115,
+    107
+   ]
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "frozen_today": "2026-11-26",
+ "calls": [
+  {
+   "step": "understand",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\n  \"intent\": \"search\",\n  \"deltas\": [\n    {\n      \"op\": \"set\",\n      \"path\": \"destination.region\",\n      \"value\": \"South Goa\"\n    },\n    {\n      \"op\": \"add\",\n      \"path\": \"amenities_required\",\n      \"value\": \"private_pool\"\n    },\n    {\n      \"op\": \"set\",\n      \"path\": \"guests.adults\",\n      \"value\": \"2\"\n    },\n    {\n      \"op\": \"add\",\n      \"path\": \"room_prefs\",\n      \"value\": \"villa\"\n    }\n  ],\n  \"date_expressions\": [\n    {\n      \"kind\": \"range\",\n      \"text\": \"11 to 13 December\"\n    }\n  ],\n  \"reference\": {\n    \"type\": \"none\",\n    \"value\": null\n  },\n  \"detail_question\": null,\n  \"language\": \"en\",\n  \"sentiment\": \"neutral\",\n  \"wants_human\": false\n}",
+   "tokens": [
+    1159,
+    250
+   ]
+  },
+  {
+   "step": "respond",
+   "model": "gemini-3.5-flash-lite",
+   "text": "{\"text\": \"I looked beyond South Goa across Goa to find options for your stay from Fri 11 – Sun 13 Dec. Here are the best choices: Private Pool Villa at Casa Azul Villas for ₹41,440 for 2 nights, and Pool Cottage at Palm Shade Villa for ₹43,534 for 2 nights. Would you like to hold option 1 for 24 hours?\", \"chips\": [\"Hold for 24 hours\", \"Tell me about the second\"], \"used_fact_ids\": [\"F1\", \"F3\", \"F4\", \"F5\"]}",
+   "tokens": [
+    1360,
+    130
+   ]
+  }
+ ]
+}

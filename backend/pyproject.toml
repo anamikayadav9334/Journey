@@ -8,8 +8,11 @@ select = ["E", "F", "I", "B", "UP", "ASYNC"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-m 'not live'"
-markers = ["live: calls the real Gemini API (opt-in: pytest -m live)"]
+addopts = "-m 'not live and not eval'"
+markers = [
+    "live: calls the real Gemini API (opt-in: pytest -m live)",
+    "eval: replays the recorded eval conversations (opt-in: pytest -m eval)",
+]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"

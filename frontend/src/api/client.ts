@@ -56,6 +56,13 @@ export const api = {
     const qs = params.toString();
     return request<PropertyDetail>(`/api/properties/${slug}${qs ? `?${qs}` : ""}`);
   },
+  adClick: async (sessionId: string, adId: number) => {
+    try {
+      await fetch(`/api/sessions/${sessionId}/ads/${adId}/click`, { method: "POST" });
+    } catch {
+      /* logging only: never bother the guest */
+    }
+  },
   uploadImage: async (sessionId: string, file: File) => {
     let res: Response;
     try {

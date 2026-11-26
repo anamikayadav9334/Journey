@@ -3,7 +3,7 @@
 import uuid
 from datetime import date
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 
@@ -16,6 +16,7 @@ from app.core.pricing import nightly_rate
 from app.models import Booking, Hold, Message, Quote, TripStateRow
 from app.models import Session as SessionRow
 from app.schemas.trip import TripState
+from app.services.audit import record_event
 from app.services.holds import pay_hold
 from app.services.images import MAX_BYTES, save_upload
 from app.services.sessions import DEMO_GUEST_NAME, DEMO_GUEST_PHONE
@@ -95,6 +96,25 @@ async def get_session(session_id: uuid.UUID, st: AppState = Depends(get_state)) 
             for m in msgs
         ],
     }
+
+
+@router.post("/sessions/{session_id}/ads/{ad_id}/click", status_code=204)
+async def ad_clicked(session_id: uuid.UUID, ad_id: int, st: AppState = Depends(get_state)):
+    """Section 16: log a sponsored-card click (ad_clicked with rule_id). Nothing else."""
+    async with st.services.sm() as s:
+        if await s.get(SessionRow, session_id) is None:
+            raise ApiError("NOT_FOUND", "Chat session not found.")
+    ad = next((a for a in (await st.services.catalog.get()).ads if a.id == ad_id), None)
+    if ad is None:
+        raise ApiError("NOT_FOUND", "Ad not found.")
+    await record_event(
+        st.services.sm,
+        type="ad_clicked",
+        actor="guest",
+        session_id=session_id,
+        data={"ad_id": ad.id, "slug": ad.slug, "rule_id": ad.slug},
+    )
+    return Response(status_code=204)
 
 
 @router.post("/sessions/{session_id}/images", status_code=201)

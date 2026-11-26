@@ -13,8 +13,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import structlog
-from sqlalchemy import select
+from sqlalchemy import func, select, text
 
+from app.core import ads as ads_mod
 from app.core import state as state_mod
 from app.core import templates
 from app.core.actions import ExecCtx, execute
@@ -25,8 +26,8 @@ from app.core.router import Route, choose_route
 from app.core.understand import understand
 from app.core.vision import describe_image
 from app.llm.client import LLMUnavailable
+from app.models import Event, Message, Session, TripStateRow
 from app.models import Image as ImageRow
-from app.models import Message, Session, TripStateRow
 from app.schemas.understand import UnderstandResult
 from app.services.audit import add_event
 from app.services.images import image_path
@@ -49,6 +50,7 @@ class TurnResult:
     state: dict
     trace: dict[str, Any] = field(default_factory=dict)
     handoff: dict | None = None  # tool 8 opened a handoff -> push new_handoff to admins
+    ads: list[dict] = field(default_factory=list)  # sponsored panel + upsells (section 16)
 
     @property
     def tools(self) -> list[str]:
@@ -80,6 +82,15 @@ class Pipeline:
                     .limit(HISTORY)
                 )
             ).all()
+            shown = dict(
+                (
+                    await db.execute(
+                        select(Event.data["slug"].astext, func.count())
+                        .where(Event.session_id == session_id, Event.type == "ad_shown")
+                        .group_by(text("1"))
+                    )
+                ).all()
+            )
         st = state_mod.TripState.model_validate(row.state) if row else state_mod.TripState()
         version = row.version if row else 0
         history = [{"role": m.role, "text": m.text} for m in reversed(msgs)]
@@ -87,7 +98,7 @@ class Pipeline:
         prev_frustrated = bool(
             prev_guest and (prev_guest.payload or {}).get("sentiment") == "frustrated"
         )
-        return sess, st, version, history, prev_frustrated
+        return sess, st, version, history, prev_frustrated, shown
 
     async def _persist(
         self,
@@ -149,11 +160,12 @@ class Pipeline:
         action: dict | None = None,
         image_id: str | None = None,
         on_queued=None,
+        voice: bool = False,
     ) -> TurnResult:
         async with self._lock(session_id):
             started = time.perf_counter()
             turn_id = uuid.uuid4()
-            sess, st, version, history, prev_frustrated = await self._load(session_id)
+            sess, st, version, history, prev_frustrated, ads_shown = await self._load(session_id)
             trace: dict[str, Any] = {"turn_id": str(turn_id), "spans": []}
             events: list[dict] = []
             if text is not None:
@@ -161,7 +173,7 @@ class Pipeline:
                     {
                         "type": "guest_message",
                         "actor": "guest",
-                        "data": {"chars": len(text), "action": action},
+                        "data": {"chars": len(text), "action": action, "voice": voice},
                     }
                 )
             degraded = self.s.llm is None or await self.s.llm.unavailable()
@@ -212,6 +224,8 @@ class Pipeline:
                     st.model_dump(mode="json"),
                 )
                 events.append({"type": "error", "data": {"error": "turn_timeout"}})
+            if sess.mode == "ai" and route is not Route.HUMAN:
+                result.ads = await self._ads(new_state, ads_shown, events)
             result.trace = trace
             trace["total_ms"] = int((time.perf_counter() - started) * 1000)
             trace.pop("deadline", None)
@@ -442,6 +456,9 @@ class Pipeline:
             turn_id=turn_id,
             on_queued=on_queued,
             deadline=trace["deadline"],
+            # rule 7: experiences/add-on deals are ads, never part of the AI's words. (Property
+            # ads name real properties; rule 2 already demands those be in FACTS.)
+            sponsored_titles=[ad.title for ad in catalog.ads if ad.kind != "property"],
         )
         trace["respond"] = {
             "ms": int((time.perf_counter() - t1) * 1000),
@@ -461,6 +478,30 @@ class Pipeline:
             }
         )
         return done(out.text, out.chips, out.source, p), new_state, guest_payload
+
+    async def _ads(self, state, shown: dict[str, int], events: list[dict]) -> list[dict]:
+        """Rules engine (no LLM). Never fails a turn: an error just means no panel."""
+        try:
+            catalog = await self.s.catalog.get()
+            items = ads_mod.panel(catalog, state, shown)
+        except Exception:
+            log.exception("ads_failed")
+            return []
+        for a in items:
+            if a["sponsored"]:
+                events.append(
+                    {
+                        "type": "ad_shown",
+                        "actor": "system",
+                        "data": {
+                            "ad_id": a["id"],
+                            "slug": a["slug"],
+                            "rule_id": a["rule_id"],
+                            "reason": a["reason"],
+                        },
+                    }
+                )
+        return items
 
     async def _describe_image(self, session_id, turn_id, image_id, trace):
         """Vision step: describe the photo once and store it on the image row.

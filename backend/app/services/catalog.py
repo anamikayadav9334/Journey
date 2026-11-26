@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.pricing import AddonInput, RateRuleInput
 from app.core.state import MinStay
-from app.models import Addon, MinStayRule, Policy, Property, RateRule, RoomType
+from app.models import Ad, Addon, MinStayRule, Policy, Property, RateRule, RoomType
 
 # Property-level amenities that apply to every room there (others are per-room).
 PROPERTY_WIDE_AMENITIES = frozenset(
@@ -78,12 +78,27 @@ class PropertyC:
     room_ids: list[int] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class AdC:
+    id: int
+    slug: str
+    kind: str  # experience | addon_deal | property
+    title: str
+    body: str
+    price_text: str | None
+    region: str | None
+    rules: dict
+    target_property_id: int | None
+    addon_id: int | None
+
+
 @dataclass
 class Catalog:
     version: str
     properties: dict[int, PropertyC]
     rooms: dict[int, RoomC]
     addons: list[AddonC]
+    ads: list[AdC] = field(default_factory=list)
 
     def room_amenities(self, room: RoomC) -> frozenset[str]:
         prop = self.properties[room.property_id]
@@ -161,8 +176,23 @@ async def load_catalog(session: AsyncSession) -> Catalog:
         )
         for a in (await session.scalars(select(Addon).order_by(Addon.id))).all()
     ]
+    ads = [
+        AdC(
+            id=a.id,
+            slug=a.slug,
+            kind=a.kind,
+            title=a.title,
+            body=a.body,
+            price_text=a.price_text,
+            region=a.region,
+            rules=dict(a.rules or {}),
+            target_property_id=a.target_property_id,
+            addon_id=a.addon_id,
+        )
+        for a in (await session.scalars(select(Ad).where(Ad.active).order_by(Ad.id))).all()
+    ]
     version = await session.scalar(select(func.max(Property.data_version))) or ""
-    return Catalog(version=version, properties=props, rooms=rooms, addons=addons)
+    return Catalog(version=version, properties=props, rooms=rooms, addons=addons, ads=ads)
 
 
 class CatalogService:

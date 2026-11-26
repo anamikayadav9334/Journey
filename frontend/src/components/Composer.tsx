@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { AttachIcon, SendIcon } from "./Icons";
+import { MIC_ERRORS, recognizerCtor, type Recognizer } from "../lib/voice";
+import { AttachIcon, MicIcon, SendIcon } from "./Icons";
 
 export const MAX_CHARS = 1000;
 export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 interface Props {
-  onSend: (text: string) => void;
+  onSend: (text: string, opts?: { voice?: boolean }) => void;
   onSendPhoto?: (file: File, text: string) => Promise<void>;
   initial?: string;
   disabled?: boolean;
@@ -26,7 +27,41 @@ export default function Composer({ onSend, onSendPhoto, initial = "", disabled =
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [listening, setListening] = useState(false);
+  const recRef = useRef<Recognizer | null>(null);
+  const viaVoice = useRef(false);
+  const Rec = recognizerCtor();
   useEffect(() => setText(initial), [initial]);
+  useEffect(() => () => recRef.current?.abort(), []);
+
+  function toggleMic() {
+    if (!Rec) return;
+    if (listening) {
+      recRef.current?.stop();
+      return;
+    }
+    setError(null);
+    const rec = new Rec();
+    rec.lang = "en-IN";
+    rec.interimResults = true;
+    rec.continuous = false;
+    const before = text.trim();
+    rec.onresult = (e) => {
+      let heard = "";
+      for (let i = 0; i < e.results.length; i++) heard += e.results[i][0].transcript;
+      viaVoice.current = true;
+      setText([before, heard.trim()].filter(Boolean).join(" ").slice(0, MAX_CHARS));
+    };
+    rec.onerror = (e) => setError(MIC_ERRORS[e.error] ?? "Voice didn't work. Please type instead.");
+    rec.onend = () => setListening(false);
+    recRef.current = rec;
+    setListening(true);
+    try {
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  }
   useEffect(() => {
     if (!photo) return setPreview(null);
     const url = URL.createObjectURL(photo);
@@ -64,7 +99,9 @@ export default function Composer({ onSend, onSendPhoto, initial = "", disabled =
       }
       return;
     }
-    onSend(text);
+    recRef.current?.stop();
+    onSend(text, viaVoice.current ? { voice: true } : undefined);
+    viaVoice.current = false;
     setText("");
   }
 
@@ -126,7 +163,9 @@ export default function Composer({ onSend, onSendPhoto, initial = "", disabled =
             autoComplete="off"
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={photo ? "Add a note (optional)…" : "Type your message, or send a photo…"}
+            placeholder={
+              listening ? "Listening…" : photo ? "Add a note (optional)…" : "Type your message, or send a photo…"
+            }
             aria-describedby={left < 200 ? "msg-count" : undefined}
             aria-invalid={tooLong}
             className="h-11 w-full rounded-xl border border-line-strong px-3.5 text-[15px] text-ink placeholder:text-muted"
@@ -140,6 +179,21 @@ export default function Composer({ onSend, onSendPhoto, initial = "", disabled =
             </span>
           )}
         </div>
+        {Rec && (
+          <button
+            type="button"
+            onClick={toggleMic}
+            disabled={disabled}
+            aria-pressed={listening}
+            aria-label={listening ? "Stop listening" : "Speak your message"}
+            title="Tap to talk (voice works best in Chrome)"
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+              listening ? "border-danger bg-danger-bg text-danger" : "border-line bg-white text-[#3F5049] hover:bg-ground"
+            }`}
+          >
+            <MicIcon />
+          </button>
+        )}
         <button
           type="submit"
           aria-label={sending ? "Sending photo" : "Send"}

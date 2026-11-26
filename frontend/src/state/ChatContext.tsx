@@ -27,7 +27,7 @@ function writeSessionId(id: string | null): void {
 
 interface ChatApi {
   state: ChatState;
-  sendText: (text: string) => void;
+  sendText: (text: string, opts?: { voice?: boolean }) => void;
   sendAction: (action: string, payload?: Record<string, unknown>) => void;
   sendPhoto: (file: File, text: string) => Promise<void>;
   newChat: () => void;
@@ -99,10 +99,10 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const sendText = useCallback((text: string) => {
+  const sendText = useCallback((text: string, opts: { voice?: boolean } = {}) => {
     const t = text.trim();
     if (!t || !socketRef.current) return;
-    const id = socketRef.current.sendText(t);
+    const id = socketRef.current.sendText(t, { voice: opts.voice });
     dispatch({ type: "guest_sent", id, text: t });
   }, []);
 

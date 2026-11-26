@@ -89,12 +89,18 @@ export interface Card {
 }
 
 export interface Ad {
-  id?: number;
-  kind: string;
+  id?: number | null;
+  slug?: string;
+  rule_id?: string | null;
+  kind: "experience" | "addon_deal" | "property" | "upsell" | string;
   title: string;
   body: string;
   price_text: string | null;
   reason?: string;
+  sponsored?: boolean;
+  photo_url?: string | null;
+  link?: string | null;
+  action?: { label: string; action: string; payload: Record<string, unknown> } | null;
 }
 
 // ---------------------------------------------------------------- WebSocket protocol

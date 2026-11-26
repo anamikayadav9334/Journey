@@ -52,7 +52,12 @@ async def _turn(st: AppState, ws: WebSocket, sid: uuid.UUID, msg: dict) -> None:
             await _send(ws, {"type": "queued", "eta_s": round(eta, 1)})
 
         r = await st.pipeline.handle(
-            sid, text=text, action=action, image_id=msg.get("image_id"), on_queued=queued
+            sid,
+            text=text,
+            action=action,
+            image_id=msg.get("image_id"),
+            on_queued=queued,
+            voice=bool(msg.get("voice")),
         )
         if r.text:
             await st.registry.to_session(
@@ -67,7 +72,7 @@ async def _turn(st: AppState, ws: WebSocket, sid: uuid.UUID, msg: dict) -> None:
                 },
             )
         await st.registry.to_session(sid, {"type": "state", "state": r.state})
-        await st.registry.to_session(sid, {"type": "ads", "ads": []})  # Phase 9
+        await st.registry.to_session(sid, {"type": "ads", "ads": r.ads})
         await st.registry.to_admins(
             {
                 "type": "session_updated",

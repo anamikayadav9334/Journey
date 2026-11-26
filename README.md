@@ -5,6 +5,10 @@ A grounded, conversational hotel-booking AI agent for six fictional Indian prope
 photo; Journey finds a stay, quotes an exact price, holds the room for 24 hours and takes
 a **demo** payment. Staff watch every turn on an admin dashboard and can take over a chat.
 
+**Live demo:** https://journey-sp0b.onrender.com (guest chat) ·
+https://journey-sp0b.onrender.com/admin (dashboard). Free hosting: the first visit after
+idle can take 30-60 s to wake up.
+
 > Demo with fictional data, a demo tax rate and a demo payment. Please don't enter real
 > personal details.
 

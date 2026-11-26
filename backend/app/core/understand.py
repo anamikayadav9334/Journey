@@ -71,10 +71,11 @@ async def understand(
     turn_id=None,
     on_queued=None,
     deadline: float | None = None,
+    image_tags: list[str] | None = None,
 ) -> UnderstandOutcome:
     """Raises LLMUnavailable if no model answers (caller falls back to templates)."""
     system, version = system_prompt(catalog, amenity_vocab)
-    contents = [user_payload(state, history, message)]
+    contents = [user_payload(state, history, message, image_tags)]
     req = LLMRequest("understand", system, contents, GEMINI_SCHEMA, 0.0, 1024, version)
     resp = await llm.call(
         req, session_id=session_id, turn_id=turn_id, on_queued=on_queued, deadline=deadline

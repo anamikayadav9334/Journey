@@ -98,6 +98,8 @@ class LLMClient:
     def chain(self, step: str) -> list[str]:
         """primary -> configured fallback -> the other steps' models (each has its own quota)."""
         primary = self.models.get(step)
+        if not primary and step == "vision":
+            primary = self.models.get("respond")  # Gemini Flash models accept images
         if not primary:
             raise LLMUnavailable("not_configured")
         others = [m for k, m in self.models.items() if k != step and k != "vision"]
@@ -209,13 +211,26 @@ class GeminiBackend:
             cfg["thinking_config"] = types.ThinkingConfig(thinking_budget=self._thinking_budget)
         return types.GenerateContentConfig(**cfg)
 
+    @staticmethod
+    def _contents(req: LLMRequest) -> list:
+        """Our neutral parts -> Gemini parts ({"image_bytes", "mime"} becomes an image part)."""
+        from google.genai import types
+
+        out = []
+        for c in req.contents:
+            if isinstance(c, dict) and "image_bytes" in c:
+                out.append(types.Part.from_bytes(data=c["image_bytes"], mime_type=c["mime"]))
+            else:
+                out.append(c)
+        return out
+
     async def generate(self, model: str, req: LLMRequest) -> tuple[str, int, int]:
         from google.genai import errors
 
         for _ in range(2):
             try:
                 r = await self._client.aio.models.generate_content(
-                    model=model, contents=req.contents, config=self._config(model, req)
+                    model=model, contents=self._contents(req), config=self._config(model, req)
                 )
             except errors.APIError as e:
                 code = getattr(e, "code", 0) or 0

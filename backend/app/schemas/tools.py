@@ -85,3 +85,9 @@ class HoldOut(BaseModel):
     status: Literal["active", "expired", "paid", "cancelled"]
     expires_at: datetime
     reused: bool = False
+
+
+# 7 ---------------------------------------------------------------- identify_property_from_image
+class IdentifyImageIn(BaseModel):
+    session_id: uuid.UUID
+    image_id: uuid.UUID

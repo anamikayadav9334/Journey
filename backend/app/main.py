@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.api import errors
 from app.api.admin import metrics_loop
 from app.api.admin import router as admin_router
+from app.api.dev import router as dev_router
 from app.api.rest import router as rest_router
 from app.api.state import AppState
 from app.api.ws import router as ws_router
@@ -89,6 +90,7 @@ def create_app(
     errors.install(app)
     app.include_router(rest_router, prefix="/api")
     app.include_router(admin_router, prefix="/api/admin")
+    app.include_router(dev_router, prefix="/api/dev")
     app.include_router(ws_router)
     if STATIC_DIR.is_dir():
         app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

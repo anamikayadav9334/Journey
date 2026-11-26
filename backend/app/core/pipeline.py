@@ -23,9 +23,13 @@ from app.core.planner import Plan, plan
 from app.core.respond import respond
 from app.core.router import Route, choose_route
 from app.core.understand import understand
+from app.core.vision import describe_image
 from app.llm.client import LLMUnavailable
+from app.models import Image as ImageRow
 from app.models import Message, Session, TripStateRow
+from app.schemas.understand import UnderstandResult
 from app.services.audit import add_event
+from app.services.images import image_path
 from app.services.runtime import Services
 from app.tools.base import ToolContext
 
@@ -171,7 +175,11 @@ class Pipeline:
             trace["route"] = route.value
             guest_payload: dict[str, Any] = {}
             new_state = st
-            budget = self.s.settings.turn_timeout_s
+            budget = (
+                self.s.settings.image_turn_timeout_s
+                if route is Route.IMAGE
+                else self.s.settings.turn_timeout_s
+            )
             trace["deadline"] = time.monotonic() + budget - PERSIST_RESERVE_S
             try:
                 # LLM steps respect the deadline themselves (templates from computed facts);
@@ -190,6 +198,7 @@ class Pipeline:
                         trace,
                         events,
                         on_queued,
+                        image_id,
                     )
             except TimeoutError:
                 new_state = st  # state unchanged on timeout
@@ -245,6 +254,7 @@ class Pipeline:
         trace,
         events,
         on_queued,
+        image_id=None,
     ):
         s = self.s
         catalog = await s.catalog.get()
@@ -293,8 +303,8 @@ class Pipeline:
             reply = templates.render(ctx.reply_hint, ctx.facts, new_state.language)
             return done(reply, ctx.chips, "template", p), new_state, {"action": action}
 
-        if route is Route.DEGRADED or route is Route.IMAGE:
-            # No LLM (budget/breaker) or image before Phase 7: guide with templates + chips.
+        if route is Route.DEGRADED:
+            # No LLM (budget/breaker): guide with templates + chips.
             p = (
                 Plan("ask_slot", "degraded", ask_slot=new_state.missing[0])
                 if new_state.missing
@@ -306,39 +316,62 @@ class Pipeline:
             trace["degraded"] = True
             return done(reply, ctx.chips, "template", p), new_state, {}
 
-        # ---------------- NORMAL route
-        t0 = time.perf_counter()
-        try:
-            u = await understand(
-                s.llm,
-                catalog=catalog,
-                amenity_vocab=s.amenity_vocab,
-                state=st,
-                history=history,
-                message=text,
-                session_id=session_id,
-                turn_id=turn_id,
-                on_queued=on_queued,
-                deadline=trace["deadline"],
-            )
-        except LLMUnavailable as e:
-            trace["understand"] = {"error": e.reason}
-            # The guest was clear; our AI service wasn't available -> say so, ask to resend.
-            key = "busy"
-            if e.reason == "rate_limited":
-                events.append({"type": "rate_limited", "data": {"step": "understand"}})
-            return done(templates.FIXED[key], [], "template"), new_state, {}
-        trace["understand"] = {
-            "ms": int((time.perf_counter() - t0) * 1000),
-            "model": u.model,
-            "repaired": u.repaired,
-            "error": u.error,
-            "result": u.result.model_dump(mode="json") if u.result else None,
+        # ---------------- IMAGE route: vision first (LLM describes; tool 7 matches in code)
+        image_tags = None
+        guest_extra: dict = {}
+        if route is Route.IMAGE:
+            vr, url = await self._describe_image(session_id, turn_id, image_id, trace)
+            guest_extra = {"image_id": str(image_id), "image_url": url}
+            if vr is None:
+                return (
+                    done(templates.FIXED["image_unreadable"], [], "template"),
+                    new_state,
+                    guest_extra,
+                )
+            image_tags = vr.tags
+
+        # ---------------- NORMAL route (also the rest of the IMAGE route)
+        if route is Route.IMAGE and not text.strip():
+            ur = UnderstandResult(intent="search")  # photo only: nothing to extract, skip a call
+            trace["understand"] = {"skipped": "photo_only"}
+        else:
+            t0 = time.perf_counter()
+            try:
+                u = await understand(
+                    s.llm,
+                    catalog=catalog,
+                    amenity_vocab=s.amenity_vocab,
+                    state=st,
+                    history=history,
+                    message=text,
+                    session_id=session_id,
+                    turn_id=turn_id,
+                    on_queued=on_queued,
+                    deadline=trace["deadline"],
+                    image_tags=image_tags,
+                )
+            except LLMUnavailable as e:
+                trace["understand"] = {"error": e.reason}
+                # The guest was clear; our AI service wasn't available -> say so, ask to resend.
+                if e.reason == "rate_limited":
+                    events.append({"type": "rate_limited", "data": {"step": "understand"}})
+                return done(templates.FIXED["busy"], [], "template"), new_state, guest_extra
+            trace["understand"] = {
+                "ms": int((time.perf_counter() - t0) * 1000),
+                "model": u.model,
+                "repaired": u.repaired,
+                "error": u.error,
+                "result": u.result.model_dump(mode="json") if u.result else None,
+            }
+            if u.result is None:
+                return done(templates.FIXED["clarify"], [], "template"), new_state, guest_extra
+            ur = u.result
+        guest_payload = {
+            "intent": ur.intent,
+            "sentiment": ur.sentiment,
+            "language": ur.language,
+            **guest_extra,
         }
-        if u.result is None:
-            return done(templates.FIXED["clarify"], [], "template"), new_state, {}
-        ur = u.result
-        guest_payload = {"intent": ur.intent, "sentiment": ur.sentiment, "language": ur.language}
 
         merged = state_mod.merge(
             st, ur.deltas, ur.date_expressions, today=ctx.today, amenity_vocab=set(s.amenity_vocab)
@@ -375,7 +408,10 @@ class Pipeline:
             prev_frustrated=prev_frustrated,
             now=now,
             destination_changed=any(c.startswith("destination") for c in merged.changed),
+            has_image=route is Route.IMAGE,
         )
+        if p.next_action == "identify_image":
+            p.params["image_id"] = str(image_id)
         events.append({"type": "plan", "data": {"next_action": p.next_action, "rule": p.rule}})
         if p.next_action == "escalate":
             events.append({"type": "handoff_requested", "data": p.params})
@@ -419,6 +455,44 @@ class Pipeline:
             }
         )
         return done(out.text, out.chips, out.source, p), new_state, guest_payload
+
+    async def _describe_image(self, session_id, turn_id, image_id, trace):
+        """Vision step: describe the photo once and store it on the image row.
+        -> (VisionResult | None, image url). None = couldn't look (LLM down / unreadable)."""
+        async with self.s.sm() as db:
+            row = await db.get(ImageRow, uuid.UUID(str(image_id)))
+        if row is None or row.session_id != session_id:
+            raise LookupError("image not found")
+        url = f"/static/uploads/{row.path}"
+        if self.s.llm is None:
+            trace["vision"] = {"error": "no_llm"}
+            return None, url
+        data = image_path(row.path).read_bytes()
+        t0 = time.perf_counter()
+        try:
+            vr, version = await describe_image(
+                self.s.llm,
+                data,
+                row.mime,
+                session_id=session_id,
+                turn_id=turn_id,
+                deadline=trace["deadline"],
+            )
+        except LLMUnavailable as e:
+            trace["vision"] = {"error": e.reason}
+            return None, url
+        trace["vision"] = {
+            "ms": int((time.perf_counter() - t0) * 1000),
+            "prompt_version": version,
+            "result": vr.model_dump() if vr else None,
+        }
+        if vr is None:
+            return None, url
+        async with self.s.sm() as db, db.begin():
+            row = await db.get(ImageRow, row.id, with_for_update=True)
+            row.tags = {"tags": vr.tags, "is_property_photo": vr.is_property_photo}
+            row.ocr_text = vr.ocr_text
+        return vr, url
 
     def _action_plan(self, action: dict, state, catalog) -> Plan:
         kind, payload = action.get("action"), action.get("payload") or {}

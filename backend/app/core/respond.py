@@ -39,6 +39,14 @@ NEXT_STEP_GUIDE = {
     "ask_which_option": "Ask which of the listed options they mean.",
     "ask_which_property": "Ask which property they mean.",
     "escalate": "Tell them you've asked the team to join, usually within 2 minutes.",
+    "image_exact": "Say which property the photo shows (from the image_match fact). If an ask fact "
+    "exists, ask that one question.",
+    "image_exact_priced": "Say which property the photo shows, then present its options with "
+    "totals and offer to hold option 1.",
+    "image_similar": "Say you can't tell exactly which place it is (never claim it is one of "
+    "them), but these properties look similar; name them and ask if they'd like details on one.",
+    "image_none": "Say politely that it doesn't look like a place to stay and ask what trip "
+    "they plan.",
     "off_topic": "Gently redirect to planning their stay.",
     "small_talk": "Reply briefly and offer the next step.",
     "pay_link": "Point them to the checkout page to pay (demo).",

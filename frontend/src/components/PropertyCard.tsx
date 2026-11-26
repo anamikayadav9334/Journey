@@ -5,7 +5,7 @@ import PriceBreakdown from "./PriceBreakdown";
 
 const BADGE: Record<Card["match"], string> = {
   exact: "Exact match",
-  similar: "Similar",
+  similar: "Similar style",
   recommended: "Recommended",
 };
 
@@ -29,16 +29,14 @@ export default function PropertyCard({ card, trip, onAction }: Props) {
         style={card.photo_url ? { backgroundImage: `url(${card.photo_url})` } : undefined}
       >
         <span className="rounded-md bg-white px-2 py-[3px] text-[11px] font-semibold text-[#3F5049]">
-          Illustrative photo · {room ?? card.title}
+          Illustrative photo{room ? ` · ${room}` : ""}
         </span>
       </div>
       <div className="flex flex-col gap-2.5 px-4 py-3.5">
         <div className="flex flex-wrap justify-between gap-3">
           <div>
             <h3 className="m-0 text-lg">{room ?? card.title}</h3>
-            <p className="m-0 text-[13px] text-muted">
-              {property} · {card.subtitle}
-            </p>
+            <p className="m-0 text-[13px] text-muted">{room ? `${property} · ${card.subtitle}` : card.subtitle}</p>
           </div>
           <span className="self-start rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent-dark">
             {BADGE[card.match]}

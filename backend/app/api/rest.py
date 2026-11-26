@@ -17,6 +17,7 @@ from app.models import Booking, Hold, Message, Quote, TripStateRow
 from app.models import Session as SessionRow
 from app.schemas.trip import TripState
 from app.services.holds import pay_hold
+from app.services.images import MAX_BYTES, save_upload
 from app.services.sessions import DEMO_GUEST_NAME, DEMO_GUEST_PHONE
 from app.tools.base import ToolContext, ToolFailure
 from app.tools.registry import run_tool
@@ -93,6 +94,24 @@ async def get_session(session_id: uuid.UUID, st: AppState = Depends(get_state)) 
             for m in msgs
         ],
     }
+
+
+@router.post("/sessions/{session_id}/images", status_code=201)
+async def upload_image(
+    session_id: uuid.UUID, request: Request, st: AppState = Depends(get_state)
+) -> dict:
+    """Raw image bytes in the body (Content-Type image/jpeg|png|webp). Re-encoded, EXIF dropped."""
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > MAX_BYTES:
+        raise ApiError("VALIDATION", "Photos can be up to 4 MB.")
+    raw = bytearray()
+    async for chunk in request.stream():
+        raw += chunk
+        if len(raw) > MAX_BYTES:
+            raise ApiError("VALIDATION", "Photos can be up to 4 MB.")
+    if not raw:
+        raise ApiError("VALIDATION", "No photo received.")
+    return await save_upload(st.services.sm, session_id, bytes(raw))
 
 
 # ---------------------------------------------------------------- properties

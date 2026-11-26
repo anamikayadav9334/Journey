@@ -15,9 +15,14 @@ export default function MessageBubble({ msg, trip, onAction }: Props) {
   if (msg.role === "guest") {
     return (
       <div className="flex max-w-[85%] flex-col items-end gap-1 self-end sm:max-w-[72%]">
-        <div className="whitespace-pre-wrap rounded-[18px_18px_4px_18px] bg-accent px-4 py-3 text-[15px] leading-relaxed text-white">
-          {msg.text}
-        </div>
+        {msg.imageUrl && (
+          <img src={msg.imageUrl} alt="Photo you sent" className="h-36 w-56 rounded-[14px] object-cover" loading="lazy" />
+        )}
+        {msg.text && (
+          <div className="whitespace-pre-wrap rounded-[18px_18px_4px_18px] bg-accent px-4 py-3 text-[15px] leading-relaxed text-white">
+            {msg.text}
+          </div>
+        )}
         {msg.pending && <span className="text-[11px] text-muted">Sending…</span>}
         {msg.failed && (
           <span role="alert" className="text-xs font-semibold text-danger">

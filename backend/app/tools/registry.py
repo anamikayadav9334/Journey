@@ -16,6 +16,7 @@ from app.schemas.tools import (
     CreateBookingHoldIn,
     GetPolicyIn,
     GetRoomDetailsIn,
+    IdentifyImageIn,
     SearchPropertiesIn,
     ToolError,
     ToolResult,
@@ -27,6 +28,7 @@ from app.tools.check_availability import check_availability
 from app.tools.create_booking_hold import create_booking_hold
 from app.tools.get_policy import get_policy
 from app.tools.get_room_details import get_room_details
+from app.tools.identify_property_from_image import identify_property_from_image
 from app.tools.search_properties import search_properties
 
 log = structlog.get_logger()
@@ -82,7 +84,8 @@ TOOLS: dict[str, ToolSpec] = {
         ToolSpec("calculate_price", CalculatePriceIn, calculate_price, writes=True),  # quote row
         ToolSpec("get_policy", GetPolicyIn, get_policy),
         ToolSpec("create_booking_hold", CreateBookingHoldIn, create_booking_hold, writes=True),
-        # 7 identify_property_from_image -> Phase 7; 8 escalate_to_human -> Phase 8
+        ToolSpec("identify_property_from_image", IdentifyImageIn, identify_property_from_image),
+        # 8 escalate_to_human -> Phase 8
     ]
 }
 

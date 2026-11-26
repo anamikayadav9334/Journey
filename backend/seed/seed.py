@@ -35,6 +35,7 @@ DATA_FILES = [
     "faqs.json",
     "overrides.json",
 ]
+PHOTOS_FILE = "photos.json"  # optional: written by scripts/fetch_photos.py
 
 
 def rupees_to_paise(r: int) -> int:
@@ -194,6 +195,10 @@ def load_seed_data(data_dir: Path = DATA_DIR) -> tuple[SeedData, str]:
         content = (data_dir / name).read_bytes()
         h.update(name.encode() + b"\0" + content)
         raw[name] = json.loads(content)
+    photos_path = data_dir / PHOTOS_FILE
+    if photos_path.exists():
+        content = photos_path.read_bytes()
+        h.update(PHOTOS_FILE.encode() + b"\0" + content)
     data = SeedData(
         amenities=raw["amenities.json"]["amenities"],
         properties=raw["properties.json"],
@@ -382,12 +387,51 @@ async def seed_catalog(session: AsyncSession, data: SeedData, data_version: str)
     await _upsert(session, Faq, faq_rows, ["slug"], [c for c in faq_rows[0] if c != "slug"])
 
 
+def photo_urls(photos: dict) -> tuple[dict[str, dict], dict[tuple[str, str], list[str]]]:
+    """photos.json -> ({prop_slug: {hero, gallery}}, {(prop_slug, room_slug): [urls]})."""
+    props: dict[str, dict] = {}
+    rooms: dict[tuple[str, str], list[str]] = {}
+    for path in sorted(photos):
+        slug, name = path.split("/", 1)
+        url = f"/static/properties/{path}"
+        entry = props.setdefault(slug, {"hero": None, "gallery": []})
+        if name == "hero.webp":
+            entry["hero"] = url
+        elif name.startswith("photo-"):
+            entry["gallery"].append(url)
+        elif name.startswith("room-"):
+            rooms.setdefault((slug, name[len("room-") : -len(".webp")]), []).append(url)
+    return props, rooms
+
+
+async def apply_photos(session: AsyncSession, data_dir: Path = DATA_DIR) -> int:
+    path = data_dir / PHOTOS_FILE
+    if not path.exists():
+        return 0
+    props, rooms = photo_urls(json.loads(path.read_text()))
+    by_slug = {p.slug: p for p in (await session.scalars(select(Property))).all()}
+    for slug, ph in props.items():
+        if slug in by_slug:
+            p = by_slug[slug]
+            p.hero_photo = ph["hero"]
+            p.photos = [u for u in [ph["hero"], *ph["gallery"]] if u]
+    room_rows = (
+        await session.execute(
+            select(RoomType, Property.slug).join(Property, Property.id == RoomType.property_id)
+        )
+    ).all()
+    for room, pslug in room_rows:
+        room.photos = rooms.get((pslug, room.slug), [])
+    return sum(len(v["gallery"]) + (1 if v["hero"] else 0) for v in props.values())
+
+
 async def run_seed(
     sessionmaker: async_sessionmaker[AsyncSession], today: date | None = None
 ) -> dict:
     data, data_version = load_seed_data()
     async with sessionmaker() as session, session.begin():
         await seed_catalog(session, data, data_version)
+        await apply_photos(session)
         inv = await refresh_inventory(session, today)
     return {"data_version": data_version, **inv}
 

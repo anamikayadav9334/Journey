@@ -250,3 +250,115 @@ def test_admin_ws_gets_session_updates(app_env):
         turn(ws, "hello", "x1")
         upd = admin.receive_json()
         assert upd["type"] == "session_updated" and upd["session_id"] == sid
+
+
+# ---------------------------------------------------------------- photos (Phase 7)
+
+
+def jpeg(size=(900, 600)) -> bytes:
+    import io
+
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", size, (40, 130, 110)).save(buf, "JPEG")
+    return buf.getvalue()
+
+
+def upload(c, sid, data=None, ctype="image/jpeg"):
+    return c.post(
+        f"/api/sessions/{sid}/images", content=data or jpeg(), headers={"content-type": ctype}
+    )
+
+
+def photo_turn(ws, image_id, cid, text=""):
+    ws.send_json(
+        {"type": "guest_message", "client_msg_id": cid, "text": text, "image_id": image_id}
+    )
+    got = []
+    while True:
+        m = ws.receive_json()
+        got.append(m)
+        if m["type"] in ("ads", "error"):
+            return got
+
+
+def test_image_upload_rules(app_env):
+    c = app_env
+    sid = new_session(c)
+    r = upload(c, sid)
+    assert r.status_code == 201, r.text
+    body = r.json()
+    assert body["url"].startswith(f"/static/uploads/{sid}/")
+    served = c.get(body["url"])
+    assert served.status_code == 200 and served.headers["content-type"] == "image/jpeg"
+    assert upload(c, sid, b"not an image", "text/plain").json()["error"]["code"] == "VALIDATION"
+    for _ in range(4):
+        assert upload(c, sid).status_code == 201
+    r = upload(c, sid)  # 6th photo
+    assert r.status_code == 429 and r.json()["error"]["code"] == "RATE_LIMITED"
+    assert upload(c, str(uuid.uuid4())).status_code == 404
+
+
+def test_photo_exact_similar_none(app_env):
+    """Eval 13: sign photo -> exact; generic pool villa -> similar; not a property -> none."""
+    c = app_env
+    sid = new_session(c)
+    c.backend.vision.extend(
+        [
+            {"ocr_text": "CASA AZUL", "tags": ["villa", "pool"], "is_property_photo": True},
+            {
+                "ocr_text": "",
+                "tags": ["villa", "private_pool", "pool", "garden"],
+                "is_property_photo": True,
+            },
+            {"ocr_text": "", "tags": [], "is_property_photo": False},
+        ]
+    )
+    with c.websocket_connect(f"/ws/chat/{sid}") as ws:
+        exact = photo_turn(ws, upload(c, sid).json()["image_id"], "p1")
+        msg = by_type(exact, "assistant_message")[0]
+        assert [x["match"] for x in msg["cards"]] == ["exact"]
+        assert msg["cards"][0]["title"] == "Casa Azul Villas"
+        state = by_type(exact, "state")[0]["state"]
+        assert state["destination"] == {"region": "North Goa", "area": "Anjuna"}
+
+        similar = photo_turn(ws, upload(c, sid).json()["image_id"], "p2")
+        msg = by_type(similar, "assistant_message")[0]
+        assert msg["cards"] and {x["match"] for x in msg["cards"]} == {"similar"}
+        titles = {x["title"] for x in msg["cards"]}
+        assert {"Casa Azul Villas", "Palm Shade Villa"} <= titles
+
+        none = photo_turn(ws, upload(c, sid).json()["image_id"], "p3")
+        msg = by_type(none, "assistant_message")[0]
+        assert msg["cards"] == [] and "identify_property_from_image" in msg["tools"]
+
+    # transcript keeps the photo with the guest's message
+    s = c.get(f"/api/sessions/{sid}").json()
+    guest = [m for m in s["messages"] if m["role"] == "guest"]
+    assert all(m["payload"]["image_url"].startswith("/static/uploads/") for m in guest)
+    # vision was an LLM step (not inside the 3 s tool), and photo-only turns skipped understand
+    assert c.backend.calls.count("vision") == 3 and "understand" not in c.backend.calls
+
+
+def test_photo_with_full_trip_is_priced(app_env):
+    c = app_env
+    sid = new_session(c)
+    fri, sun = plain_weekend(today_ist())
+    wk = f"{fri:%-d %b} to {sun:%-d %b}"
+    c.backend.understand.extend(
+        [
+            U("search", [("set", "guests.adults", "2")], [("range", wk)]),
+            U("ask_detail"),
+        ]
+    )
+    c.backend.vision.append(
+        {"ocr_text": "Casa Azul Villas", "tags": ["villa"], "is_property_photo": True}
+    )
+    with c.websocket_connect(f"/ws/chat/{sid}") as ws:
+        turn(ws, f"2 adults, {wk}", "t1")
+        got = photo_turn(ws, upload(c, sid).json()["image_id"], "t2", text="Is this place free?")
+        msg = by_type(got, "assistant_message")[0]
+        assert msg["cards"] and all(x["match"] == "exact" for x in msg["cards"])
+        assert all(x["title"].startswith("Casa Azul Villas · ") for x in msg["cards"])
+        assert all(x["total_paise"] for x in msg["cards"])

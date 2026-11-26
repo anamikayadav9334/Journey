@@ -41,3 +41,9 @@ export const CheckIcon = () => (
     <path d="M5 12l5 5 9-10" />
   </svg>
 );
+
+export const AttachIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" {...base}>
+    <path d="M21 12.5l-8.5 8.5a5 5 0 01-7-7l9-9a3.3 3.3 0 014.7 4.7l-9 9a1.7 1.7 0 01-2.4-2.4l8.3-8.3" />
+  </svg>
+);

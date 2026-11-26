@@ -36,7 +36,8 @@ class Settings(BaseSettings):
     admin_passcode: str = ""
     ip_hash_secret: str = ""  # optional; random per process if empty (raw IPs never stored)
     staff_name: str = "Priya from Journey"
-    pexels_api_key: str = ""
+    pexels_api_key: str = ""  # Pexels paused new keys (2026-11); Pixabay is used instead
+    pixabay_api_key: str = ""
 
     tax_rate_pct: int = 12
     hold_ttl_hours: int = 24
@@ -46,6 +47,7 @@ class Settings(BaseSettings):
     session_idle_close_min: int = 15
     queue_max_wait_s: int = 10
     turn_timeout_s: int = 12
+    image_turn_timeout_s: int = 20  # photo turns: vision on the free tier takes 5-20 s
     log_retention_days: int = 30
 
     timezone: str = "Asia/Kolkata"

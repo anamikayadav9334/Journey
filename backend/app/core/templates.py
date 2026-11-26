@@ -33,6 +33,8 @@ FIXED = {
     "small_talk": "You're welcome! Anything else for your trip?",
     "human_mode": "Our team member will reply here shortly.",
     "degraded": "I'm in a limited mode right now, so I can only answer simple questions.",
+    "image_unreadable": "Sorry, I couldn't look at that photo just now. Could you tell me what "
+    "you're looking for instead?",
 }
 
 
@@ -147,6 +149,30 @@ def render(hint: str | None, facts: Facts, language: str = "en") -> str:
         return "Which one do you mean: " + " or ".join(w["options"]) + "?"
     if hint == "ask_which_property":
         return "Which property would you like to know about?"
+    if hint in ("image_exact", "image_exact_priced"):
+        m = facts.first("image_match")
+        if hint == "image_exact_priced":
+            opts = facts.of_type("option")
+            lines = [f"That's {m['property']} in {m['area']}!"] + [
+                f"{o['rank']}. {_opt_line(o)}" for o in opts
+            ]
+            return "\n".join(lines + ["Shall I hold the first one for 24 hours?"])
+        ask = facts.first("ask")
+        q = (
+            (" " + SLOT_Q[lang][ask["slot"]].format(options=", ".join(ask["options"])))
+            if ask
+            else ""
+        )
+        return f"That's {m['property']} in {m['area']}, {m['region']}.{q}"
+    if hint == "image_similar":
+        m = facts.first("image_match")
+        names = ", ".join(c["property"] for c in m["similar"])
+        return (
+            f"I can't tell exactly which place that is, but these are similar: {names}. "
+            "Want to hear more about one?"
+        )
+    if hint == "image_none":
+        return "That doesn't look like a place to stay. What kind of trip are you planning?"
     if hint == "faq":
         return facts.first("faq")["answer"]
     return FIXED["clarify"]

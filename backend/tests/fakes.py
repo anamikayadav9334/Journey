@@ -26,11 +26,14 @@ class ScriptedLLM:
         self.respond: list[str] = []
         self.calls: list[str] = []
         self.fail_all = False
+        self.vision: list[dict] = []
 
     async def generate(self, model, req):
         self.calls.append(req.step)
         if self.fail_all:
             raise BackendError("rate_limited")
+        if req.step == "vision":
+            return json.dumps(self.vision.pop(0)), 300, 40
         if req.step == "understand":
             return json.dumps(self.understand.pop(0)), 100, 30
         text = self.respond.pop(0) if self.respond else "Here you go."

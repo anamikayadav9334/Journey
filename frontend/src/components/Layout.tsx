@@ -39,7 +39,8 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="px-4 py-3 text-xs text-muted sm:px-7">
-        Photos: Pexels · Illustrative only · Fictional properties and prices
+        Illustrative photos from <a href="/static/properties/CREDITS.md">Pixabay (credits)</a> · Fictional
+        properties and prices
       </footer>
     </div>
   );

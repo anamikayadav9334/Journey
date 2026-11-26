@@ -123,7 +123,7 @@ export interface StoredMessage {
   role: "guest" | "assistant" | "staff" | "system";
   text: string;
   turn_id: string | null;
-  payload: { chips?: string[]; cards?: Card[]; tools?: string[] } | null;
+  payload: { chips?: string[]; cards?: Card[]; tools?: string[]; image_url?: string } | null;
   created_at: string;
 }
 
@@ -195,4 +195,14 @@ export interface HoldView {
   guests: { adults: number; children: number; children_ages: number[] };
   booking_reference: string | null;
   payment?: "success" | "failed";
+}
+
+export interface DevPhoto {
+  file: string;
+  url: string;
+  pixabay_id: number;
+  page_url: string;
+  photographer: string;
+  tags: string;
+  query: string;
 }

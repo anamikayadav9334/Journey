@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
 import Chat from "./pages/Chat";
 import Checkout from "./pages/Checkout";
+import PhotoReview from "./pages/PhotoReview";
 import Placeholder from "./pages/Placeholder";
 import Properties from "./pages/Properties";
 import Property from "./pages/Property";
@@ -15,6 +16,7 @@ export default function App() {
         <Route path="/property/:slug" element={<Property />} />
         <Route path="/checkout/:holdId" element={<Checkout />} />
         <Route path="/admin" element={<Placeholder title="Admin dashboard" />} />
+        {import.meta.env.DEV && <Route path="/dev/photos" element={<PhotoReview />} />}
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>
     </Routes>

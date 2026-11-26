@@ -265,7 +265,7 @@ def _card(ctx: ExecCtx, q: dict, match: str, kind: str = "property") -> dict:
         "room_type_id": b["room_type_id"],
         "title": f"{prop.name} · {b['room_name']}",
         "subtitle": f"{prop.area}, {prop.region}",
-        "photo_url": prop.hero_photo,
+        "photo_url": (ctx.catalog.rooms[b["room_type_id"]].photos or (prop.hero_photo,))[0],
         "match": match,
         "breakdown": b,
         "total_paise": b["total_paise"],
@@ -697,7 +697,88 @@ async def act_simple(ctx: ExecCtx, plan: Plan) -> None:
     ctx.reply_hint = plan.next_action
 
 
+def _property_card(ctx: ExecCtx, pid: int, match: str) -> dict:
+    p = ctx.catalog.properties[pid]
+    return {
+        "kind": "property",
+        "property_id": p.id,
+        "room_type_id": None,
+        "title": p.name,
+        "subtitle": f"{p.area}, {p.region}",
+        "photo_url": p.hero_photo,
+        "match": match,
+        "actions": [],
+        "link": f"/property/{p.slug}",
+    }
+
+
+async def act_identify_image(ctx: ExecCtx, plan: Plan) -> None:
+    """Tool 7 + what to show: exact -> that property (priced if we know enough);
+    similar -> up to 3 lookalikes, clearly labelled; none -> ask what they want."""
+    from app.core.state import _derive
+
+    s = ctx.state
+    r = await tool(
+        ctx,
+        "identify_property_from_image",
+        session_id=str(ctx.session_id),
+        image_id=plan.params["image_id"],
+    )
+    d = r.data if r.ok else {"match": "none", "reason": "error", "candidates": []}
+    if d["match"] == "exact":
+        p = ctx.catalog.properties[d["property_id"]]
+        ctx.facts.add(
+            "image_match",
+            match="exact",
+            property=p.name,
+            area=p.area,
+            region=p.region,
+            sign_text=d.get("ocr_text"),
+            tags=[words(t) for t in p.tags],
+        )
+        s.destination.region, s.destination.area = p.region, p.area
+        _derive(s)
+        if not s.missing:
+            crit = replace(
+                criteria(s, ctx.catalog), property_id=p.id, region=None, area=None, city=None
+            )
+            ranked, relax, ci, co = await find_options(ctx, crit, s.check_in, s.check_out)
+            if ranked:
+                await present(ctx, ranked, relax, ci, co)
+                for c in ctx.cards:
+                    c["match"] = "exact"
+                ctx.reply_hint = "image_exact_priced"
+                return
+        ctx.cards.append(_property_card(ctx, p.id, "exact"))
+        if s.missing:
+            await act_ask_slot(ctx, Plan("ask_slot", "image", ask_slot=s.missing[0]))
+        ctx.reply_hint = "image_exact"
+    elif d["match"] == "similar":
+        cands = d["candidates"]
+        ctx.facts.add(
+            "image_match",
+            match="similar",
+            similar=[
+                {
+                    "property": c["property_name"],
+                    "region": c["region"],
+                    "in_common": [words(t) for t in c["shared_tags"]],
+                }
+                for c in cands
+            ],
+        )
+        for c in cands:
+            ctx.cards.append(_property_card(ctx, c["property_id"], "similar"))
+        ctx.chips = [f"Tell me about {c['property_name']}" for c in cands][:3]
+        ctx.reply_hint = "image_similar"
+    else:
+        ctx.facts.add("image_match", match="none", reason=d.get("reason"))
+        ctx.chips = sorted({p.region for p in ctx.catalog.properties.values()})[:4]
+        ctx.reply_hint = "image_none"
+
+
 HANDLERS = {
+    "identify_image": act_identify_image,
     "recommend": act_recommend,
     "reprice": act_reprice,
     "select_option": act_select_option,

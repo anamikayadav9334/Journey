@@ -29,6 +29,7 @@ interface ChatApi {
   state: ChatState;
   sendText: (text: string) => void;
   sendAction: (action: string, payload?: Record<string, unknown>) => void;
+  sendPhoto: (file: File, text: string) => Promise<void>;
   newChat: () => void;
   clearChanges: () => void;
 }
@@ -105,6 +106,18 @@ export function ChatProvider({ children }: { children: ReactNode }) {
     dispatch({ type: "guest_sent", id, text: t });
   }, []);
 
+  const sendPhoto = useCallback(
+    async (file: File, text: string) => {
+      const sid = state.sessionId;
+      if (!sid || !socketRef.current) return;
+      const up = await api.uploadImage(sid, file); // throws ApiError with a guest-friendly message
+      const t = text.trim();
+      const id = socketRef.current.sendText(t, { image_id: up.image_id });
+      dispatch({ type: "guest_sent", id, text: t, imageUrl: up.url });
+    },
+    [state.sessionId],
+  );
+
   const sendAction = useCallback((action: string, payload: Record<string, unknown> = {}) => {
     socketRef.current?.sendAction(action, payload);
   }, []);
@@ -117,8 +130,8 @@ export function ChatProvider({ children }: { children: ReactNode }) {
   const clearChanges = useCallback(() => dispatch({ type: "clear_changes" }), []);
 
   const value = useMemo(
-    () => ({ state, sendText, sendAction, newChat, clearChanges }),
-    [state, sendText, sendAction, newChat, clearChanges],
+    () => ({ state, sendText, sendAction, sendPhoto, newChat, clearChanges }),
+    [state, sendText, sendAction, sendPhoto, newChat, clearChanges],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

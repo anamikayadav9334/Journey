@@ -1,4 +1,4 @@
-import type { HoldView, PropertyDetail, PropertySummary, SessionView } from "./types";
+import type { DevPhoto, HoldView, PropertyDetail, PropertySummary, SessionView } from "./types";
 
 /** Error from the API's envelope: {"error": {"code", "message"}}. */
 export class ApiError extends Error {
@@ -45,6 +45,24 @@ export const api = {
     const qs = params.toString();
     return request<PropertyDetail>(`/api/properties/${slug}${qs ? `?${qs}` : ""}`);
   },
+  uploadImage: async (sessionId: string, file: File) => {
+    let res: Response;
+    try {
+      res = await fetch(`/api/sessions/${sessionId}/images`, {
+        method: "POST",
+        headers: { "content-type": file.type || "application/octet-stream" },
+        body: file,
+      });
+    } catch {
+      throw new ApiError("NETWORK", "Couldn't upload the photo. Check your connection.", 0);
+    }
+    const body = await res.json().catch(() => null);
+    if (!res.ok) throw new ApiError(body?.error?.code ?? "INTERNAL", body?.error?.message ?? "Upload failed.", res.status);
+    return body as { image_id: string; url: string; bytes: number };
+  },
+  devPhotos: () => request<{ photos: DevPhoto[] }>("/api/dev/photos"),
+  rejectPhoto: (file: string) =>
+    request<DevPhoto & { replaced: boolean }>("/api/dev/photos/reject", { method: "POST", body: JSON.stringify({ file }) }),
   hold: (id: string) => request<HoldView>(`/api/holds/${id}`),
   pay: (id: string, outcome: "success" | "fail") =>
     request<HoldView>(`/api/holds/${id}/pay`, { method: "POST", body: JSON.stringify({ outcome }) }),

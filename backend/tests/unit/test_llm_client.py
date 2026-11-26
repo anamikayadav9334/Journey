@@ -214,3 +214,8 @@ async def test_rate_limited_locally_goes_to_fallback():
     r = await c.call(REQ)
     assert r.model == "fb"
     assert events[0]["data"]["error"] == "rate_limited"
+
+
+def test_vision_falls_back_to_respond_model():
+    c, _ = make_client({})
+    assert c.chain("vision")[0] == "flash"

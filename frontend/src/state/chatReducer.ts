@@ -14,6 +14,7 @@ export interface ChatMessage {
   pending?: boolean; // guest message not yet acknowledged
   failed?: string; // error shown under a guest message
   staffName?: string;
+  imageUrl?: string; // photo the guest sent
 }
 
 export interface ChatState {
@@ -49,7 +50,7 @@ export type ChatAction =
   | { type: "full"; message: string }
   | { type: "fatal"; message: string }
   | { type: "connection"; status: ConnectionStatus }
-  | { type: "guest_sent"; id: string; text: string }
+  | { type: "guest_sent"; id: string; text: string; imageUrl?: string }
   | { type: "server"; msg: ServerMsg }
   | { type: "clear_changes" };
 
@@ -61,6 +62,7 @@ export function fromStored(m: StoredMessage, i: number): ChatMessage {
     cards: m.payload?.cards ?? [],
     chips: m.payload?.chips ?? [],
     tools: m.payload?.tools ?? [],
+    imageUrl: m.payload?.image_url,
   };
 }
 
@@ -87,7 +89,7 @@ export function chatReducer(s: ChatState, a: ChatAction): ChatState {
         ...s,
         messages: [
           ...s.messages,
-          { id: a.id, role: "guest", text: a.text, cards: [], chips: [], tools: [], pending: true },
+          { id: a.id, role: "guest", text: a.text, cards: [], chips: [], tools: [], pending: true, imageUrl: a.imageUrl },
         ],
       };
     case "clear_changes":

@@ -25,7 +25,7 @@ const CONNECTION_TEXT = {
 } as const;
 
 function ChatScreen() {
-  const { state, sendText, sendAction, newChat, clearChanges } = useChat();
+  const { state, sendText, sendAction, sendPhoto, newChat, clearChanges } = useChat();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const prefill = params.get("ask") ?? "";
@@ -97,7 +97,12 @@ function ChatScreen() {
           onAction={sendAction}
         />
         <ChipRow chips={chips} onPick={onChip} />
-        <Composer onSend={onSend} initial={prefill} disabled={state.phase !== "ready"} />
+        <Composer
+          onSend={onSend}
+          onSendPhoto={sendPhoto}
+          initial={prefill}
+          disabled={state.phase !== "ready"}
+        />
       </section>
 
       <div className="order-3">

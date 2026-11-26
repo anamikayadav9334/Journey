@@ -124,7 +124,10 @@ export class ChatSocket {
   /** Send a guest message; returns its client_msg_id. Queued while offline. */
   sendText(text: string, extra: { image_id?: string; voice?: boolean } = {}): string {
     const id = this.opts.newId();
-    this.enqueue({ type: "guest_message", client_msg_id: id, text, ...extra });
+    const msg: ClientMsg & { client_msg_id: string } = { type: "guest_message", client_msg_id: id, text };
+    if (extra.image_id) msg.image_id = extra.image_id;
+    if (extra.voice) msg.voice = true;
+    this.enqueue(msg);
     return id;
   }
 

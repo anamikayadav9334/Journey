@@ -9,6 +9,10 @@ a **demo** payment. Staff watch every turn on an admin dashboard and can take ov
 https://journey-sp0b.onrender.com/admin (dashboard). Free hosting: the first visit after
 idle can take 30-60 s to wake up.
 
+**Architecture walkthrough (animated, ~4 min):** https://journey-sp0b.onrender.com/walkthrough.html
+(source: [frontend/public/walkthrough.html](frontend/public/walkthrough.html)). It follows one
+message through every layer and shows which storage is permanent and which is temporary.
+
 > Demo with fictional data, a demo tax rate and a demo payment. Please don't enter real
 > personal details.
 

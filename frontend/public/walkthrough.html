@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journey Walkthrough</title>
+<style>
+  :root{
+    --bg:#07090d; --panel:#0e131b; --line:#1c2533; --text:#e6edf6; --muted:#8a98ab;
+    --guest:#f1f5f9; --fe:#38bdf8; --tr:#a78bfa; --api:#2dd4bf; --core:#fbbf24;
+    --llm:#f472b6; --tool:#a3e635; --store:#fb923c; --perm:#22c55e; --temp:#f87171;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  .wrap{max-width:1320px;margin:0 auto;padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;letter-spacing:.3px}
+  header .chap{font-size:13px;color:var(--muted)}
+  header .chap b{color:var(--core);font-weight:600}
+  .stage{background:radial-gradient(ellipse at 50% 0%,#0f1622 0%,var(--bg) 70%);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .cap{display:grid;grid-template-columns:1fr 360px;gap:12px}
+  @media (max-width:900px){.cap{grid-template-columns:1fr}}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .step{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+  .title{font-size:20px;font-weight:650;margin:4px 0 8px}
+  .text{font-size:16px;line-height:1.55;color:#cfd8e4;min-height:76px}
+  .text em{color:var(--core);font-style:normal;font-weight:600}
+  .text .p{color:var(--perm);font-weight:600}
+  .text .t{color:var(--temp);font-weight:600}
+  .data h4{margin:0 0 8px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px}
+  .data pre{margin:0;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d7e3f2;white-space:pre-wrap;word-break:break-word}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px;margin:0 6px 6px 0}
+  .tag.p{background:#0d2a19;color:var(--perm);border:1px solid #1f5c36}
+  .tag.t{background:#2c1214;color:var(--temp);border:1px solid #6b2328}
+  .controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  button{background:#141b26;color:var(--text);border:1px solid #263244;border-radius:8px;padding:7px 12px;font-size:14px;cursor:pointer}
+  button:hover{border-color:#3a4b63}
+  button.on{background:#1d2a3c;border-color:var(--fe)}
+  .bar{flex:1;min-width:160px;height:8px;background:#141b26;border-radius:99px;position:relative;cursor:pointer}
+  .bar .fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--fe),var(--core));border-radius:99px;width:0}
+  .bar .mk{position:absolute;top:-3px;width:2px;height:14px;background:#55657c}
+  .time{font:12px ui-monospace,Menlo,monospace;color:var(--muted);min-width:90px;text-align:right}
+  .hint{font-size:12px;color:#5d6b80}
+  /* svg */
+  .node rect{rx:10;stroke-width:1.6}
+  .node .t1{font-size:14px;font-weight:650;fill:var(--text)}
+  .node .t2{font-size:11px;fill:var(--muted)}
+  .node{transition:opacity .5s}
+  .node.dim{opacity:.16}
+  .node.hot rect{filter:url(#glow)}
+  .edge{stroke:#1f2a3a;stroke-width:1.4;fill:none;transition:stroke .4s,opacity .4s}
+  .edge.hot{stroke:#e2e8f0;stroke-width:2;opacity:.9;stroke-dasharray:6 6;animation:dash 1s linear infinite}
+  .edge.dim{opacity:.25}
+  @keyframes dash{to{stroke-dashoffset:-12}}
+  .rowlbl{font-size:11px;font-weight:700;letter-spacing:1.4px;fill:#4b5a70;text-transform:uppercase}
+  .frame{fill:none;stroke:#2a3546;stroke-dasharray:4 5;stroke-width:1.2;transition:opacity .5s}
+  .framelbl{font-size:11px;fill:#5d6b80}
+  .badge{font-size:9.5px;font-weight:800;letter-spacing:.8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>How Journey works — layer by layer</h1>
+    <span class="chap" id="chap"></span>
+  </header>
+
+  <div class="stage">
+    <svg id="svg" viewBox="0 0 1280 640" aria-label="Journey architecture animation">
+      <defs>
+        <filter id="glow" x="-30%" y="-60%" width="160%" height="220%">
+          <feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <radialGradient id="pk"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="frames"></g>
+      <g id="rows"></g>
+      <g id="edges"></g>
+      <g id="nodes"></g>
+      <g id="packet" style="display:none">
+        <circle r="16" fill="url(#pk)"/>
+        <circle r="5" fill="#fff"/>
+        <g id="pklbl"><rect x="12" y="-30" rx="6" height="20" fill="#fbbf24"/><text x="20" y="-16" font-size="11.5" font-weight="700" fill="#111"></text></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="cap">
+    <div class="box">
+      <div class="step" id="step"></div>
+      <div class="title" id="title"></div>
+      <div class="text" id="text"></div>
+    </div>
+    <div class="box data">
+      <h4 id="dhead">What is moving / stored</h4>
+      <div id="tags"></div>
+      <pre id="data"></pre>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="prev" title="Previous (←)">◀</button>
+    <button id="play" title="Play / pause (space)">⏸ Pause</button>
+    <button id="next" title="Next (→)">▶</button>
+    <button id="restart" title="Restart (R)">⟲</button>
+    <button class="spd" data-s="0.75">0.75×</button>
+    <button class="spd on" data-s="1">1×</button>
+    <button class="spd" data-s="1.5">1.5×</button>
+    <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+    <span class="time" id="time"></span>
+  </div>
+  <div class="hint">Space = pause · ← → = step · click the bar to jump · record with Cmd+Shift+5 (macOS) for a video file · green = PERMANENT storage, red = TEMPORARY</div>
+</div>
+
+<script>
+/* ---------- layout ---------- */
+const C = {guest:'--guest',fe:'--fe',tr:'--tr',api:'--api',core:'--core',llm:'--llm',tool:'--tool',store:'--store'};
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const N = {
+  guest:{x:640,y:42,w:190,l:'guest',t:'Guest',s:'types · speaks · sends a photo'},
+  voice:{x:900,y:42,w:180,l:'fe',t:'Web Speech API',s:'mic → text · reads replies'},
+  composer:{x:300,y:132,w:170,l:'fe',t:'Composer',s:'text box · mic · photo'},
+  chatctx:{x:530,y:132,w:190,l:'fe',t:'ChatContext + reducer',s:'screen state in the tab'},
+  ui:{x:770,y:132,w:200,l:'fe',t:'Chat screen',s:'messages · cards · trip panel'},
+  sponsored:{x:990,y:132,w:170,l:'fe',t:'For your trip',s:'add-ons · sponsored'},
+  admin:{x:1175,y:132,w:150,l:'fe',t:'Admin page',s:'staff dashboard'},
+  wschat:{x:420,y:222,w:210,l:'tr',t:'WebSocket  /ws/chat',s:'always-open chat line'},
+  rest:{x:720,y:222,w:210,l:'tr',t:'REST  /api/*',s:'one-off requests'},
+  wsadmin:{x:1110,y:222,w:190,l:'tr',t:'WebSocket  /ws/admin',s:'live push to staff'},
+  api:{x:420,y:312,w:210,l:'api',t:'FastAPI  (ws.py · rest.py)',s:'receives · one turn at a time'},
+  state:{x:720,y:312,w:210,l:'api',t:'AppState (RAM)',s:'sockets · rate limits · caches',b:'t'},
+  loops:{x:1060,y:312,w:200,l:'api',t:'Background loops',s:'expire holds · time out handoffs'},
+  route:{x:175,y:402,w:138,l:'core',t:'1 · Route',s:'pick the lane'},
+  understand:{x:330,y:402,w:138,l:'core',t:'2 · Understand',s:'LLM → JSON'},
+  merge:{x:485,y:402,w:138,l:'core',t:'3 · Merge',s:'validate · update trip'},
+  planner:{x:640,y:402,w:138,l:'core',t:'4 · Planner',s:'rules pick action'},
+  tools:{x:795,y:402,w:138,l:'core',t:'5 · Tools',s:'run real queries'},
+  respond:{x:950,y:402,w:138,l:'core',t:'6 · Respond',s:'LLM writes reply'},
+  ground:{x:1105,y:402,w:138,l:'core',t:'7 · Grounding',s:'check every fact'},
+  guard:{x:420,y:492,w:210,l:'llm',t:'Guard',s:'rate limiter · breaker · budget'},
+  gemini:{x:650,y:492,w:180,l:'llm',t:'Gemini (Google)',s:'external · stores nothing',ext:1},
+  registry:{x:930,y:492,w:250,l:'tool',t:'8 tools',s:'search · availability · price · hold …'},
+  browser:{x:180,y:584,w:200,l:'store',t:'Browser storage',s:'small settings on this device',b:'t'},
+  pg:{x:520,y:584,w:250,l:'store',t:'Postgres (Neon)',s:'catalog + every conversation',b:'p'},
+  disk:{x:860,y:584,w:200,l:'store',t:'Server disk',s:'uploaded photos',b:'t'},
+  logs:{x:1120,y:584,w:200,l:'store',t:'Server logs',s:'JSON · personal data masked',b:'t'},
+};
+const ROWS=[['Guest',42],['Frontend',132],['Transport',222],['Backend',312],['Pipeline',402],['LLM / tools',492],['Storage',584]];
+const E=[['guest','composer'],['guest','voice'],['voice','composer'],['composer','chatctx'],['chatctx','ui'],['ui','sponsored'],
+ ['chatctx','wschat'],['chatctx','rest'],['ui','rest'],['admin','wsadmin'],['admin','rest'],['wschat','api'],['rest','api'],['wsadmin','api'],
+ ['api','state'],['api','route'],['route','understand'],['understand','merge'],['merge','planner'],['planner','tools'],['tools','respond'],
+ ['respond','ground'],['understand','guard'],['respond','guard'],['guard','gemini'],['tools','registry'],['registry','pg'],['api','pg'],
+ ['loops','pg'],['chatctx','browser'],['rest','disk'],['api','logs'],['ground','api'],['state','wsadmin']];
+
+const svg=document.getElementById('svg'), NS='http://www.w3.org/2000/svg';
+const mk=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;};
+
+const fr=document.getElementById('frames');
+const frames={
+  browserF:mk('rect',{x:110,y:12,width:1160,height:150,rx:14,class:'frame'},fr),
+  renderF:mk('rect',{x:70,y:282,width:1200,height:240,rx:14,class:'frame'},fr),
+  neonF:mk('rect',{x:385,y:556,width:270,height:58,rx:12,class:'frame'},fr),
+};
+mk('text',{x:122,y:28,class:'framelbl'},fr).textContent="Guest's browser (React · Vite · TypeScript · Tailwind)";
+mk('text',{x:82,y:298,class:'framelbl'},fr).textContent='Render web service · Singapore · 1 worker';
+mk('text',{x:395,y:630,class:'framelbl'},fr).textContent='Neon · Singapore';
+
+const rg=document.getElementById('rows');
+ROWS.forEach(([t,y])=>{mk('text',{x:12,y:y+4,class:'rowlbl'},rg).textContent=t;});
+
+const eg=document.getElementById('edges'), edgeEl={};
+E.forEach(([a,b])=>{const A=N[a],B=N[b];edgeEl[a+'|'+b]=mk('line',{x1:A.x,y1:A.y,x2:B.x,y2:B.y,class:'edge'},eg);});
+
+const ng=document.getElementById('nodes');
+for(const id in N){
+  const n=N[id], col=css(C[n.l]); const g=mk('g',{class:'node',id:'n_'+id},ng);
+  const h=48;
+  mk('rect',{x:n.x-n.w/2,y:n.y-h/2,width:n.w,height:h,fill:'#0d131c',stroke:col,'stroke-dasharray':n.ext?'5 4':'none'},g);
+  mk('rect',{x:n.x-n.w/2,y:n.y-h/2,width:5,height:h,fill:col,rx:2},g);
+  const t1=mk('text',{x:n.x,y:n.y-3,'text-anchor':'middle',class:'t1'},g);t1.textContent=n.t;
+  const t2=mk('text',{x:n.x,y:n.y+14,'text-anchor':'middle',class:'t2'},g);t2.textContent=n.s;
+  if(n.b){const p=n.b==='p';const bw=p?78:74;
+    mk('rect',{x:n.x+n.w/2-bw-4,y:n.y-h/2-9,width:bw,height:16,rx:8,fill:p?'#0d2a19':'#2c1214',stroke:css(p?'--perm':'--temp')},g);
+    const bt=mk('text',{x:n.x+n.w/2-4-bw/2,y:n.y-h/2+2.5,'text-anchor':'middle',class:'badge',fill:css(p?'--perm':'--temp')},g);
+    bt.textContent=p?'PERMANENT':'TEMPORARY';}
+}
+
+/* ---------- scenes ---------- */
+const ALL=Object.keys(N);
+const P='<span class="p">PERMANENT</span>', T='<span class="t">TEMPORARY</span>';
+const S=[
+/* ===== Chapter 1 ===== */
+{ch:1,title:'The big picture',on:ALL,frames:1,
+ text:'Journey is built in <em>layers</em>. A guest\'s message travels <em>down</em> through them, and the answer travels back <em>up</em>. Each colour is one layer: the browser on top, the server in the middle, storage at the bottom.',
+ data:'Guest → Frontend → Transport → Backend → Pipeline → LLM / Tools → Storage\n…and back up again.'},
+{ch:1,title:'Frontend: show things, send things',on:['guest','voice','composer','chatctx','ui','sponsored','admin'],frames:1,
+ text:'The frontend is a React app running in the guest\'s browser. Its job is to <em>display</em> and to <em>send</em>. It never calculates a price or decides availability. Every number on screen comes from the server.',
+ data:'Composer      → where the guest types\nChatContext   → keeps what is on screen\nChat screen   → messages, cards, trip panel\nFor your trip → add-ons + sponsored\nAdmin page    → staff dashboard'},
+{ch:1,title:'Transport: two kinds of connection',on:['wschat','rest','wsadmin','chatctx','admin','api'],
+ text:'<em>WebSocket</em> is a line that stays open, so chat replies, "typing…" dots and live staff updates arrive instantly. <em>REST</em> is for one-off requests: start a session, upload a photo, open a property page, pay.',
+ data:'WebSocket  /ws/chat/{session}   chat in real time\nWebSocket  /ws/admin            staff dashboard\nREST       /api/sessions, /api/holds/{id}/pay,\n           /api/properties, /api/.../images'},
+{ch:1,title:'Backend: one FastAPI server',on:['api','state','loops'],frames:1,
+ text:'A single FastAPI app on Render receives everything. <em>AppState</em> keeps fast things in RAM: open sockets, rate limits, caches. That memory is '+T+': a restart wipes it. Two background loops clean up expired holds and unanswered handoffs.',
+ tags:['t:AppState (RAM)'],
+ data:'AppState lives only while the server runs.\nRestart / redeploy → it starts empty again.\nNothing important lives only here.'},
+{ch:1,title:'The brain: a 7-step pipeline',on:['route','understand','merge','planner','tools','respond','ground'],
+ text:'Golden rule: the LLM only <em>understands</em> and <em>writes</em>. Code <em>decides</em> and <em>computes</em>. So prices, availability and policies always come from the database and can never be made up.',
+ data:'1 Route       code\n2 Understand  LLM   (message → JSON)\n3 Merge       code\n4 Planner     code\n5 Tools       code + database\n6 Respond     LLM   (facts → words)\n7 Grounding   code  (checks the words)'},
+{ch:1,title:'LLM: only two steps call it, through a guard',on:['understand','respond','guard','gemini'],
+ text:'Gemini is called only at <em>Understand</em> and <em>Respond</em>. Every call passes a guard: a rate limiter (so we stay within the free tier), a circuit breaker (skips a failing model), and a daily budget. Near the limit, Journey switches to simple template replies.',
+ data:'Gemini keeps no Journey data.\nIt gets a prompt and returns text, that is all.\nUsage is counted per day in Postgres.'},
+{ch:1,title:'Storage: permanent vs temporary',on:['pg','disk','browser','logs','state'],
+ text:'Only <em>Postgres</em> is '+P+'. It holds the catalog and every conversation. The rest is '+T+': RAM is lost on restart, uploaded photos on the server disk are lost on redeploy, and browser storage stays on one device only.',
+ tags:['p:Postgres (Neon)','t:Server disk','t:RAM','t:Browser storage','t:Server logs'],
+ data:'PERMANENT (Postgres)\n  catalog : properties, rooms, rates, policies,\n            add-ons, ads, FAQs\n  activity: sessions, messages, trip state,\n            quotes, holds, payments, bookings,\n            handoffs, events, audit\n\nTEMPORARY\n  RAM          → restart clears it\n  disk photos  → redeploy clears them\n  browser      → this device / this tab only'},
+{ch:1,title:'How it gets online',on:ALL,frames:1,
+ text:'Code goes to GitHub, and CI runs lint, about 330 tests and 23 conversation evals. Render then builds the frontend and backend, runs the database migrations and seed, and starts the server. Neon and Render are both in Singapore, close to India.',
+ data:'GitHub push\n  → CI: ruff · pytest · vitest · evals\n  → Render: build UI + API\n            alembic upgrade (tables)\n            seed (catalog, safe to re-run)\n            uvicorn --workers 1'},
+
+/* ===== Chapter 2 ===== */
+{ch:2,title:'The guest sends a message',on:['guest','composer','voice'],path:['guest','composer'],lbl:'text',
+ text:'The guest types something like <em>"a villa in Goa next weekend for 3 friends, private pool, under 20k"</em>. If they use the mic, the browser\'s Web Speech API turns speech into text first, and the guest can edit it before sending.',
+ data:'"villa in Goa next weekend, 3 friends,\n private pool, under 20k"'},
+{ch:2,title:'Shown at once, sent over the WebSocket',on:['composer','chatctx','ui','wschat'],path:['composer','chatctx','wschat'],lbl:'guest_message',
+ text:'ChatContext shows the message on screen <em>immediately</em>, without waiting for the server. Then it sends it over the open WebSocket, tagged with an id so the reply can be matched to it later.',
+ data:'{ "type": "guest_message",\n  "client_msg_id": "c-17",\n  "text": "villa in Goa next weekend…",\n  "voice": false }'},
+{ch:2,title:'The server says "got it"',on:['wschat','api','ui'],path:['wschat','api','wschat','chatctx'],lbl:'ack · typing',
+ text:'FastAPI replies right away with <em>ack</em> and <em>typing</em>, and the guest sees the dots. A per-session lock makes one guest\'s messages run one after another. If the LLM is busy it sends <em>queued</em> with a wait time.',
+ data:'→ {"type":"ack"}\n→ {"type":"typing"}\n→ {"type":"queued","eta_s":4.0}   (only if busy)'},
+{ch:2,title:'Load memory from the database',on:['api','pg','state'],path:['api','pg','api'],lbl:'SELECT',
+ text:'The server reads this session\'s saved trip, its recent messages and the ad counts from '+P+' storage. The catalog itself is cached in '+T+' RAM so it isn\'t re-read on every turn.',
+ tags:['p:read sessions · trip_states · messages · events','t:catalog cache in RAM'],
+ data:'READ  sessions, trip_states, messages\nREAD  events (how often each ad was shown)\nCACHE catalog (properties, rooms, rates…)'},
+{ch:2,title:'Step 1 · Route: pick the lane',on:['api','route'],path:['api','route'],lbl:'route = normal',
+ text:'Plain code chooses one of six lanes: <em>human</em> (staff have taken over), <em>action</em> (a button was clicked), <em>FAQ</em> (answered straight from the FAQ table), <em>degraded</em> (LLM budget used up), <em>image</em> (photo attached) or <em>normal</em>. This one is normal.',
+ data:'human · action · faq · degraded · image · normal\n                                        ▲ this turn'},
+{ch:2,title:'Step 2 · Understand: words become JSON',on:['route','understand','guard','gemini'],path:['route','understand','guard','gemini','guard','understand'],lbl:'JSON',
+ text:'Gemini reads the message and the current trip and returns <em>structured JSON only</em>, with no reply text. It works for English and Hinglish. It describes what changed; it does not decide anything.',
+ data:'{ "intent": "search",\n  "deltas": [ destination = Goa,\n              guests = 3,\n              amenities += private_pool,\n              budget_max = 20000 ],\n  "date_expressions": ["next weekend"],\n  "language": "en" }'},
+{ch:2,title:'Step 3 · Merge: code checks and updates the trip',on:['understand','merge'],path:['understand','merge'],lbl:'trip state',
+ text:'Code validates the JSON. "Next weekend" becomes real dates in Indian time. ₹20k becomes 2,000,000 <em>paise</em>, because money is stored as whole numbers. Impossible values are dropped. The result is the new trip state, still only in RAM for now.',
+ data:'check_in   2026-12-05   (IST)\ncheck_out  2026-12-07\nguests     3\nbudget     2,000,000 paise\nmust_have  private_pool'},
+{ch:2,title:'Step 4 · Planner: rules choose the next action',on:['merge','planner'],path:['merge','planner'],lbl:'plan',
+ text:'No LLM here. Deterministic rules look at the trip: destination, dates and guests are all known, so search. If something were missing, the plan would be to ask one clear question instead.',
+ data:'plan = search_properties\n     → check_availability\n     → calculate_price'},
+{ch:2,title:'Step 5 · Tools: real queries, real numbers',on:['planner','tools','registry','pg'],path:['planner','tools','registry','pg','registry','tools'],lbl:'SQL',
+ text:'Each tool runs real database queries: filter by area, size and amenities, check room inventory for those nights, then price them (weekend +15%, holiday season +30%). The results become a <em>FACTS</em> block, the only truth for this turn.',
+ tags:['p:read properties · rooms · inventory · rate_rules'],
+ data:'FACTS\n  option 1  2 nights  total ₹ … (exact)\n  option 2  2 nights  total ₹ … (exact)\n  amenities, availability, policies\n(all computed by code, in paise)'},
+{ch:2,title:'Step 6 · Respond: the LLM writes from FACTS only',on:['tools','respond','guard','gemini'],path:['tools','respond','guard','gemini','guard','respond'],lbl:'draft',
+ text:'Gemini receives <em>only</em> the FACTS and writes a friendly reply in the guest\'s language. It is told never to add a number, a name or a rule that isn\'t in FACTS.',
+ data:'input : FACTS + tone + language\noutput: a draft reply (not sent yet)'},
+{ch:2,title:'Step 7 · Grounding: check every claim',on:['respond','ground'],path:['respond','ground'],lbl:'check',
+ text:'Code checks the draft against FACTS with 7 rules: prices, names, amenities, availability, policies, counts, and no sponsored items. If it fails, regenerate once. If it fails again, use a template built from the same FACTS. A made-up fact can\'t reach the guest.',
+ data:'✓ prices      ✓ names       ✓ amenities\n✓ availability ✓ policies   ✓ counts\n✓ no sponsored items\nfail → retry once → template'},
+{ch:2,title:'Save everything in one transaction',on:['ground','api','pg','logs'],path:['ground','api','pg'],lbl:'COMMIT',
+ text:'The guest message, the reply, the new trip state, the quotes and the step-by-step trace are written to '+P+' storage in <em>one transaction</em>: all of it or none of it. A copy of the log goes to the '+T+' server logs, with personal data masked.',
+ tags:['p:write messages · trip_states · quotes · events','t:server logs'],
+ data:'BEGIN\n  INSERT messages      (guest + reply)\n  UPSERT trip_states   (new trip)\n  INSERT quotes        (exact prices)\n  INSERT events        (trace, ads shown)\nCOMMIT'},
+{ch:2,title:'The answer travels back up',on:['api','wschat','chatctx','ui','sponsored','voice','guest'],path:['api','wschat','chatctx','ui','sponsored'],lbl:'assistant_message',
+ text:'The WebSocket pushes three things: the <em>reply</em> (text, cards, quick-reply chips), the <em>trip state</em> (the trip panel updates) and the <em>ads</em> (labelled "For your trip"). If voice replies are on, the browser reads the reply aloud.',
+ data:'→ {"type":"assistant_message", text, cards, chips}\n→ {"type":"state", state}\n→ {"type":"ads",   ads}'},
+{ch:2,title:'Staff see it live',on:['api','state','wsadmin','admin'],path:['api','state','wsadmin','admin'],lbl:'session_updated',
+ text:'At the same moment, the admin WebSocket pushes <em>session_updated</em>. The staff dashboard shows the new turn live, with its full trace: which route, which tools ran, what was checked.',
+ data:'→ /ws/admin {"type":"session_updated", ...}\nAdmin page: KPIs · sessions · funnel · trace'},
+
+/* ===== Chapter 3 ===== */
+{ch:3,title:'A change mid-way: no restart',on:['guest','composer','wschat','api','route','understand','merge','planner','tools','pg'],path:['guest','composer','chatctx','wschat','api','route','understand','merge','planner'],lbl:'+1 guest, +1 night',
+ text:'"Actually make it 4 people and one more night." Understand sends only the <em>change</em>. Merge applies it to the trip saved in Postgres, and the planner re-prices. Nothing restarts, because the trip lives in '+P+' storage, not in the chat text.',
+ tags:['p:trip_states updated'],
+ data:'guests    3 → 4\ncheck_out 12-07 → 12-08\nplan = reprice (same options, new totals)'},
+{ch:3,title:'Hold a room: an action, no LLM',on:['ui','wschat','api','route','planner','tools','registry','pg'],path:['ui','chatctx','wschat','api','route','planner','tools','registry','pg'],lbl:'action: hold',
+ text:'Clicking <em>Hold</em> sends an action, so Route skips the LLM and goes straight to the planner. The hold tool reserves inventory in one <em>atomic</em> step, so two guests can never take the last room. A hold is deliberately '+T+': it lasts 24 hours.',
+ tags:['p:holds row + inventory','t:valid 24 h only'],
+ data:'{ "type":"action", "action":"hold", ... }\n→ lock inventory row\n→ INSERT holds (expires_at = now + 24h)\n→ reply with a hold card'},
+{ch:3,title:'Demo payment turns it permanent',on:['ui','rest','api','pg'],path:['ui','rest','api','pg'],lbl:'POST /pay',
+ text:'The checkout page calls <em>POST /api/holds/{id}/pay</em> over REST. It is a demo payment: no real money moves. The server writes a payment and a booking, '+P+' records, and returns a reference like <em>JRN-XXXXXX</em>.',
+ tags:['p:payments · bookings'],
+ data:'POST /api/holds/{id}/pay\n→ INSERT payments (demo)\n→ INSERT bookings\n← { "reference": "JRN-XXXXXX" }'},
+{ch:3,title:'Nobody paid? The loop cleans up',on:['loops','pg'],path:['loops','pg','loops'],lbl:'every 60 s',
+ text:'A background loop wakes up every <em>60 seconds</em>, finds holds whose 24 hours have passed, marks them expired and gives the rooms back to inventory. Temporary holds never block rooms forever.',
+ data:'every 60 s:\n  UPDATE holds SET status = expired\n   WHERE expires_at < now()\n  → rooms back to inventory'},
+{ch:3,title:'Add-ons and sponsored cards',on:['sponsored','wschat','api','planner','tools','pg','rest'],path:['sponsored','ui','chatctx','wschat','api','planner','tools','pg'],lbl:'add_addon',
+ text:'<em>Add to trip</em> sends an add_addon action, and the quote is re-priced from the real add-ons table. Clicking an ad is logged over REST. Each ad shows at most 3 times and never for a property already recommended.',
+ tags:['p:quotes · events (ad_shown / ad_clicked)'],
+ data:'action add_addon → reprice\nPOST /api/sessions/{id}/ads/{ad}/click → 204\nrules: region · guests · stage · budget\nmax 3 ads · max 3 turns per ad'},
+{ch:3,title:'A photo: disk is temporary, the record is permanent',on:['guest','composer','rest','api','disk','pg','route','tools','gemini'],path:['guest','composer','chatctx','rest','disk'],lbl:'photo',
+ text:'Photos go over REST (JPEG/PNG/WebP, at most 4 MB, at most 5 per session). They are cleaned and saved on the server disk, which is '+T+' and wiped on redeploy. A row in Postgres records it '+P+'ly. Route = image, so a vision call reads signs and style, and code matches them to real properties.',
+ tags:['t:static/uploads on disk','p:images row'],
+ data:'POST /api/sessions/{id}/images\n→ strip metadata, save file   (disk, temporary)\n→ INSERT images              (Postgres)\n→ identify_property_from_image\n   vision tags → match in catalog (code)'},
+{ch:3,title:'"I want to talk to a person"',on:['guest','wschat','api','route','tools','registry','pg','wsadmin','admin'],path:['wschat','api','route','tools','registry','pg','api','wsadmin','admin'],lbl:'new_handoff',
+ text:'Understand flags a clear request for a human. The escalate tool writes a <em>handoff</em> (status: waiting) with a short summary for staff. The admin WebSocket pushes <em>new_handoff</em>, and it appears in the "Needs human" queue.',
+ tags:['p:handoffs row (waiting)'],
+ data:'INSERT handoffs (status = waiting,\n                 summary for staff)\n→ /ws/admin {"type":"new_handoff"}'},
+{ch:3,title:'Staff take over, the AI steps aside',on:['admin','browser','rest','api','pg','wschat','ui','route'],path:['admin','rest','api','pg','api','wschat','chatctx','ui'],lbl:'Priya from Journey',
+ text:'Staff enter the passcode (kept in '+T+' sessionStorage until the tab closes), take over, and reply as <em>"Priya from Journey"</em>. Now Route = human, so the AI is bypassed completely. Hand back and the AI resumes. If nobody picks it up within 2 minutes, it times out.',
+ tags:['t:passcode in sessionStorage','p:handoffs · messages · audit'],
+ data:'waiting → active (takeover) → closed (hand back)\nwaiting → timed_out (after 2 min)\nPOST /api/admin/sessions/{id}/takeover | message | handback'},
+{ch:3,title:'Recap',on:ALL,frames:1,
+ text:'<em>Frontend</em> shows. <em>WebSocket/REST</em> carry. <em>FastAPI</em> receives. The <em>pipeline</em> thinks: the LLM understands and writes, while code decides and computes. <em>Postgres</em> remembers permanently; RAM, disk and the browser only hold things temporarily. That is how every Journey answer stays grounded in real data.',
+ tags:['p:Postgres = memory of record','t:RAM · disk · browser · logs'],
+ data:'Show  → React\nCarry → WebSocket · REST\nThink → Route · Understand · Merge · Planner\n        Tools · Respond · Grounding\nKeep  → Postgres (permanent)\nTemp  → RAM · disk · browser · holds (24 h)'},
+];
+const CH={1:'Chapter 1 · The layers',2:'Chapter 2 · One message, end to end',3:'Chapter 3 · Booking and the other paths'};
+
+/* ---------- timing ---------- */
+const words=s=>s.replace(/<[^>]+>/g,'').split(/\s+/).length;
+S.forEach(s=>s.dur=Math.max(6000,words(s.text)*160+1200));
+const starts=[];let acc=0;S.forEach(s=>{starts.push(acc);acc+=s.dur;});const TOTAL=acc;
+
+/* ---------- player ---------- */
+let idx=0, t0=0, elapsed=0, playing=true, speed=1, last=performance.now();
+const $=id=>document.getElementById(id);
+const bar=$('bar');
+S.forEach((s,i)=>{if(i&&s.ch!==S[i-1].ch){const m=document.createElement('div');m.className='mk';m.style.left=(starts[i]/TOTAL*100)+'%';bar.appendChild(m);}});
+
+const pkt=$('packet'), pkl=pkt.querySelector('#pklbl'), pkt_text=pkl.querySelector('text'), pkt_rect=pkl.querySelector('rect');
+
+function show(i){
+  idx=Math.max(0,Math.min(S.length-1,i)); elapsed=0;
+  const s=S[idx], on=new Set(s.on);
+  for(const id in N){const el=$('n_'+id);el.classList.toggle('dim',!on.has(id));el.classList.toggle('hot',!!(s.path&&s.path.includes(id)));}
+  const pe=new Set();(s.path||[]).forEach((a,k,arr)=>{if(k)pe.add(arr[k-1]+'|'+a),pe.add(a+'|'+arr[k-1]);});
+  for(const k in edgeEl){const [a,b]=k.split('|');edgeEl[k].classList.toggle('hot',pe.has(k));edgeEl[k].classList.toggle('dim',!(on.has(a)&&on.has(b)));}
+  for(const k in frames)frames[k].style.opacity=s.frames?1:.35;
+  $('chap').innerHTML='<b>'+CH[s.ch]+'</b>';
+  $('step').textContent='Step '+(idx+1)+' of '+S.length;
+  $('title').textContent=s.title; $('text').innerHTML=s.text; $('data').textContent=s.data||'';
+  $('tags').innerHTML=(s.tags||[]).map(t=>{const [k,v]=[t[0],t.slice(2)];return '<span class="tag '+k+'">'+(k==='p'?'PERMANENT · ':'TEMPORARY · ')+v+'</span>';}).join('');
+  if(s.path){pkt.style.display='';pkt_text.textContent=s.lbl||'';pkt_rect.setAttribute('width',(s.lbl||'').length*6.6+16);}
+  else pkt.style.display='none';
+}
+function packetAt(frac){
+  const p=S[idx].path; if(!p) return;
+  const pts=p.map(id=>N[id]); let L=[],tot=0;
+  for(let k=1;k<pts.length;k++){const d=Math.hypot(pts[k].x-pts[k-1].x,pts[k].y-pts[k-1].y);L.push(d);tot+=d;}
+  let d=frac*tot,k=0; while(k<L.length-1&&d>L[k]){d-=L[k];k++;}
+  const r=L[k]?Math.min(1,d/L[k]):1, A=pts[k],B=pts[k+1]||A;
+  pkt.setAttribute('transform','translate('+(A.x+(B.x-A.x)*r)+','+(A.y+(B.y-A.y)*r)+')');
+}
+function fmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function tick(now){
+  const dt=now-last; last=now;
+  if(playing){elapsed+=dt*speed; if(elapsed>=S[idx].dur){ if(idx<S.length-1) show(idx+1); else {playing=false;setPlay();elapsed=S[idx].dur;} }}
+  const s=S[idx], travel=Math.min(s.dur*.7,(s.path?s.path.length-1:1)*1100+600);
+  const f=Math.min(1,elapsed/travel); packetAt(f<1? (f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2) : 1);
+  const g=starts[idx]+Math.min(elapsed,s.dur);
+  $('fill').style.width=(g/TOTAL*100)+'%'; $('time').textContent=fmt(g/speed)+' / '+fmt(TOTAL/speed);
+  requestAnimationFrame(tick);
+}
+function setPlay(){$('play').textContent=playing?'⏸ Pause':'▶ Play';}
+$('play').onclick=()=>{if(!playing&&idx===S.length-1&&elapsed>=S[idx].dur)show(0);playing=!playing;setPlay();};
+$('next').onclick=()=>show(idx+1); $('prev').onclick=()=>show(idx-1);
+$('restart').onclick=()=>{show(0);playing=true;setPlay();};
+document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{speed=+b.dataset.s;document.querySelectorAll('.spd').forEach(x=>x.classList.toggle('on',x===b));});
+bar.onclick=e=>{const r=bar.getBoundingClientRect(),g=(e.clientX-r.left)/r.width*TOTAL;let i=0;while(i<S.length-1&&starts[i+1]<=g)i++;show(i);elapsed=g-starts[i];};
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();$('play').click();}else if(e.key==='ArrowRight')show(idx+1);else if(e.key==='ArrowLeft')show(idx-1);else if(e.key==='r'||e.key==='R')$('restart').click();});
+show(0); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

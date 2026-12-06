@@ -27,6 +27,7 @@ class BackendError(Exception):
     def __init__(self, kind: str, message: str = ""):
         super().__init__(f"{kind}: {message}")
         self.kind = kind
+        self.detail = message
 
 
 class LLMUnavailable(Exception):
@@ -157,7 +158,8 @@ class LLMClient:
                 ms = int((time.perf_counter() - started) * 1000)
                 self.breaker.failure(model)
                 last_reason = err.kind
-                await self._event(req, model, session_id, turn_id, latency_ms=ms, error=err.kind)
+                await self._event(req, model, session_id, turn_id, latency_ms=ms, error=err.kind,
+                                  detail=getattr(err, "detail", ""))  # fmt: skip
                 if err.kind not in RETRYABLE or retry == len(BACKOFF_S):
                     break
                 if err.kind == "timeout":
@@ -168,7 +170,10 @@ class LLMClient:
     async def _event(self, req: LLMRequest, model: str, session_id, turn_id, *,
                      latency_ms: int | None = None, tokens_in: int | None = None,
                      tokens_out: int | None = None, error: str | None = None,
-                     fallback: bool = False) -> None:  # fmt: skip
+                     fallback: bool = False, detail: str = "") -> None:  # fmt: skip
+        data = {"step": req.step, "ok": error is None, "error": error, "fallback": fallback}
+        if error and detail:
+            data["detail"] = detail[:200]  # provider's message (never contains the key)
         try:
             await self.event_sink(
                 type="llm_call",
@@ -180,7 +185,7 @@ class LLMClient:
                 tokens_out=tokens_out,
                 model=model,
                 prompt_version=req.prompt_version,
-                data={"step": req.step, "ok": error is None, "error": error, "fallback": fallback},
+                data=data,
             )
         except Exception as exc:  # logging must never break a turn
             log.error("llm_event_failed", error=str(exc))
@@ -193,6 +198,7 @@ class GeminiBackend:
         from google import genai
 
         self._client = genai.Client(api_key=api_key)
+        self._key = api_key
         self._thinking_budget = thinking_budget
         self._no_thinking_cfg: set[str] = set()  # models that reject the thinking config
 
@@ -234,7 +240,7 @@ class GeminiBackend:
                 )
             except errors.APIError as e:
                 code = getattr(e, "code", 0) or 0
-                msg = str(e)
+                msg = str(e).replace(self._key, "***") if self._key else str(e)
                 thinking_on = self._thinking_budget >= 0 and model not in self._no_thinking_cfg
                 if code == 400 and thinking_on:
                     # Some models reject a thinking budget with a generic 400: remember that

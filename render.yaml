@@ -1,11 +1,13 @@
-# Render Blueprint (section 27): one free web service in Singapore, next to Neon.
+# Render Blueprint (section 27): one free web service in Oregon.
+# Not Singapore: Gemini rejects requests from Render's Singapore IPs ("User location is not
+# supported"); the same key works from Oregon. The Neon database stays in Singapore.
 # Secrets are "sync: false" -> you type them in the Render dashboard; never commit them.
 services:
   - type: web
     name: journey
     runtime: python
     plan: free
-    region: singapore
+    region: oregon
     branch: main
     buildCommand: >-
       cd frontend && npm ci && npm run build &&

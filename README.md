@@ -5,11 +5,11 @@ A grounded, conversational hotel-booking AI agent for six fictional Indian prope
 photo; Journey finds a stay, quotes an exact price, holds the room for 24 hours and takes
 a **demo** payment. Staff watch every turn on an admin dashboard and can take over a chat.
 
-**Live demo:** https://journey-sp0b.onrender.com (guest chat) ·
-https://journey-sp0b.onrender.com/admin (dashboard). Free hosting: the first visit after
+**Live demo:** https://journey-89xb.onrender.com (guest chat) ·
+https://journey-89xb.onrender.com/admin (dashboard). Free hosting: the first visit after
 idle can take 30-60 s to wake up.
 
-**Architecture walkthrough (animated, ~4 min):** https://journey-sp0b.onrender.com/walkthrough.html
+**Architecture walkthrough (animated, ~4 min):** https://journey-89xb.onrender.com/walkthrough.html
 (source: [frontend/public/walkthrough.html](frontend/public/walkthrough.html)). It follows one
 message through every layer and shows which storage is permanent and which is temporary.
 
@@ -90,7 +90,7 @@ and prices are exact on every replay. CI runs all of the above on every push.
 
 1. Push this repo to GitHub.
 2. Render → **New → Blueprint** → pick the repo. [`render.yaml`](render.yaml) creates one
-   free web service in Singapore (build: frontend + backend + migrate + seed; start: uvicorn,
+   free web service in Oregon (build: frontend + backend + migrate + seed; start: uvicorn,
    1 worker; health check `/api/health`).
 3. In the Render dashboard fill the secret env vars: `DATABASE_URL` (Neon `journey_prod`
    string), `GEMINI_API_KEY`, `ADMIN_PASSCODE`.
@@ -104,6 +104,9 @@ and prices are exact on every replay. CI runs all of the above on every push.
 - **Free Render instance** sleeps after idle; the first request after that takes ~30-60 s.
 - **Browser voice** works best in Chrome and is weaker on Hinglish.
 - **Photo "similar" matching** uses tags from a vision model, not image embeddings.
+- **Server region**: the web service runs in Oregon, not Singapore, because Gemini rejects
+  requests from Render's Singapore IPs ("User location is not supported"). The database is
+  still in Singapore, so each reply carries some extra network latency.
 - **Single instance**: caches, rate limits and the WebSocket registry are in memory
   (`--workers 1`); uploaded photos live on the instance disk and vanish on redeploy.
 - **Fictional** properties, prices and photos (Pixabay, illustrative); demo payment and a

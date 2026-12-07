@@ -164,7 +164,7 @@ const frames={
   neonF:mk('rect',{x:385,y:556,width:270,height:58,rx:12,class:'frame'},fr),
 };
 mk('text',{x:122,y:28,class:'framelbl'},fr).textContent="Guest's browser (React · Vite · TypeScript · Tailwind)";
-mk('text',{x:82,y:298,class:'framelbl'},fr).textContent='Render web service · Singapore · 1 worker';
+mk('text',{x:82,y:298,class:'framelbl'},fr).textContent='Render web service · Oregon · 1 worker';
 mk('text',{x:395,y:630,class:'framelbl'},fr).textContent='Neon · Singapore';
 
 const rg=document.getElementById('rows');
@@ -216,7 +216,7 @@ const S=[
  tags:['p:Postgres (Neon)','t:Server disk','t:RAM','t:Browser storage','t:Server logs'],
  data:'PERMANENT (Postgres)\n  catalog : properties, rooms, rates, policies,\n            add-ons, ads, FAQs\n  activity: sessions, messages, trip state,\n            quotes, holds, payments, bookings,\n            handoffs, events, audit\n\nTEMPORARY\n  RAM          → restart clears it\n  disk photos  → redeploy clears them\n  browser      → this device / this tab only'},
 {ch:1,title:'How it gets online',on:ALL,frames:1,
- text:'Code goes to GitHub, and CI runs lint, about 330 tests and 23 conversation evals. Render then builds the frontend and backend, runs the database migrations and seed, and starts the server. Neon and Render are both in Singapore, close to India.',
+ text:'Code goes to GitHub, and CI runs lint, about 330 tests and 23 conversation evals. Render then builds the frontend and backend, runs the database migrations and seed, and starts the server. Render runs in Oregon, because Gemini blocks Render's Singapore servers; the Neon database is in Singapore.',
  data:'GitHub push\n  → CI: ruff · pytest · vitest · evals\n  → Render: build UI + API\n            alembic upgrade (tables)\n            seed (catalog, safe to re-run)\n            uvicorn --workers 1'},
 
 /* ===== Chapter 2 ===== */

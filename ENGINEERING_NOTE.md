@@ -69,7 +69,8 @@ blocked drafts.
   token budget on the provider's Pacific day, degraded mode (guided templates and chips)
   from 80%.
 - **Failure handling:** retries 0.5 s / 1.5 s, circuit breaker (5 failures → open 60 s),
-  cross-model fallback, and a per-turn deadline (12 s, 20 s for photos) after which a
+  cross-model fallback, an 18 s limit per LLM call and a per-turn deadline (35 s, 40 s for
+  photos; free-tier Gemini often takes 8-16 s under load) after which a
   template from computed facts is sent. The state is never corrupted by a failed turn.
 - **Cheapest path first:** FAQ answers (BM25 over site FAQs), structured actions and staff
   takeovers use no LLM at all.

@@ -74,8 +74,9 @@ npm install
 npm run dev                     # http://localhost:5173 (proxies /api, /ws to :8000)
 ```
 
-Database: one free Neon project (Singapore) with three databases — `journey` (local dev),
-`journey_test` (wiped by tests) and `journey_prod` (the live site).
+Databases (free Neon): a Singapore project for local work — `journey` (local dev) and
+`journey_test` (wiped by tests) — and a separate project in AWS US West 2 (Oregon) with
+`journey_prod` for the live site, next to the Render service.
 
 ## Tests and evals
 
@@ -104,8 +105,10 @@ and prices are exact on every replay. CI runs all of the above on every push.
 
 ## Known limitations
 
-- **Free LLM tier**: per-minute and daily limits; replies may queue at peaks and the app
-  switches to a guided, template-only mode near the daily cap.
+- **Free LLM tier**: per-minute and daily limits, and Gemini is often slow under load
+  (8-16 s per call, sometimes "high demand" errors), so a reply can take 10-15 s. The app
+  allows 18 s per call and 35 s per message, then falls back to a reply built from facts;
+  near the daily cap it switches to a guided, template-only mode.
 - **Free Render instance** sleeps after idle; the first request after that takes ~30-60 s.
 - **Browser voice** works best in Chrome and is weaker on Hinglish.
 - **Photo "similar" matching** uses tags from a vision model, not image embeddings.

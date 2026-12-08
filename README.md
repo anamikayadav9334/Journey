@@ -9,7 +9,8 @@ a **demo** payment. Staff watch every turn on an admin dashboard and can take ov
 https://journey-89xb.onrender.com/admin (dashboard). Free hosting: the first visit after
 idle can take 30-60 s to wake up.
 
-**Demo video (6.5 min, click to play on Loom):**
+**Demo** (plays automatically, muted, 2.5× speed, ~2.5 min). Click it for the full
+6.5-minute video with narration on Loom.
 
 [![Journey demo: click to watch the full video on Loom](docs/demo-preview.gif)](https://www.loom.com/share/6a7379284fd544e092d0497818e0c978)
 

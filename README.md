@@ -5,8 +5,8 @@ A grounded, conversational hotel-booking AI agent for six fictional Indian prope
 photo; Journey finds a stay, quotes an exact price, holds the room for 24 hours and takes
 a **demo** payment. Staff watch every turn on an admin dashboard and can take over a chat.
 
-**Live demo:** https://journey-89xb.onrender.com (guest chat) ·
-https://journey-89xb.onrender.com/admin (dashboard). Free hosting: the first visit after
+**Live demo:** https://journey-yr4x.onrender.com (guest chat) ·
+https://journey-yr4x.onrender.com/admin (dashboard). Free hosting: the first visit after
 idle can take 30-60 s to wake up.
 
 **Demo** (plays automatically, muted, 2.5× speed, ~2.5 min). Click it for the full
@@ -14,7 +14,7 @@ idle can take 30-60 s to wake up.
 
 [![Journey demo: click to watch the full video on Loom](docs/demo-preview.gif)](https://www.loom.com/share/6a7379284fd544e092d0497818e0c978)
 
-**Architecture walkthrough (animated, ~4 min):** https://journey-89xb.onrender.com/walkthrough.html
+**Architecture walkthrough (animated, ~4 min):** https://journey-yr4x.onrender.com/walkthrough.html
 (source: [frontend/public/walkthrough.html](frontend/public/walkthrough.html)). It follows one
 message through every layer and shows which storage is permanent and which is temporary.
 

@@ -46,3 +46,7 @@ services:
         value: "12"
       - key: SESSION_CAP
         value: "5"
+      - key: LLM_CALL_TIMEOUT_S # free-tier Gemini can take 10-16 s under load
+        value: "18"
+      - key: TURN_TIMEOUT_S
+        value: "35"

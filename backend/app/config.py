@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     llm_rpm_respond: int = 10
     llm_rpm_vision: int = 10
     daily_token_budget: int = 200_000
-    llm_call_timeout_s: float = 8.0
+    llm_call_timeout_s: float = 18.0  # free-tier Gemini often takes 8-16 s under load
     llm_thinking_budget: int = 0  # 0 = minimal reasoning (fast); -1 = model default
 
     admin_passcode: str = ""
@@ -46,8 +46,8 @@ class Settings(BaseSettings):
     session_cap: int = 5
     session_idle_close_min: int = 15
     queue_max_wait_s: int = 10
-    turn_timeout_s: int = 12
-    image_turn_timeout_s: int = 20  # photo turns: vision on the free tier takes 5-20 s
+    turn_timeout_s: int = 35
+    image_turn_timeout_s: int = 40  # photo turns: vision on the free tier takes 5-20 s+
     log_retention_days: int = 30
 
     timezone: str = "Asia/Kolkata"

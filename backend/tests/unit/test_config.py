@@ -46,3 +46,19 @@ def test_engine_pooler_settings():
     direct = asyncpg_connect_args("postgresql+asyncpg://u:p@ep-x.aws.neon.tech/db")
     assert pooled["statement_cache_size"] == 0 and "prepared_statement_name_func" in pooled
     assert direct == {}
+
+
+def test_normalize_db_url_forgives_paste_mistakes():
+    from app.config import normalize_db_url
+
+    base = "postgresql://u:p@ep-x-pooler.us-west-2.aws.neon.tech/journey_prod?sslmode=require&channel_binding=require"
+    want = "postgresql+asyncpg://u:p@ep-x-pooler.us-west-2.aws.neon.tech/journey_prod?ssl=require"
+    for pasted in (
+        base,
+        f"  {base}\n",
+        f'"{base}"',
+        f"'{base}'",
+        f"DATABASE_URL={base}",
+        f"psql '{base}'",
+    ):
+        assert normalize_db_url(pasted) == want, pasted

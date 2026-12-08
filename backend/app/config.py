@@ -61,6 +61,14 @@ def normalize_db_url(url: str) -> str:
     """
     if not url:
         return url
+    # Forgive common paste mistakes: spaces/newlines, quotes, a "DATABASE_URL=" prefix,
+    # or Neon's "psql '<url>'" snippet.
+    url = url.strip()
+    if url.startswith("DATABASE_URL="):
+        url = url[len("DATABASE_URL=") :].strip()
+    if url.startswith("psql "):
+        url = url[len("psql ") :].strip()
+    url = url.strip("'\"").strip()
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
             url = "postgresql+asyncpg://" + url[len(prefix) :]

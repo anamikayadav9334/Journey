@@ -1,6 +1,7 @@
 # Render Blueprint (section 27): one free web service in Oregon.
 # Not Singapore: Gemini rejects requests from Render's Singapore IPs ("User location is not
-# supported"); the same key works from Oregon. The Neon database stays in Singapore.
+# supported"); the same key works from Oregon. Put the Neon database in AWS US West 2
+# (Oregon) too, so database round trips stay fast.
 # Secrets are "sync: false" -> you type them in the Render dashboard; never commit them.
 services:
   - type: web
@@ -23,7 +24,7 @@ services:
         value: "22"
       - key: APP_ENV
         value: production
-      - key: DATABASE_URL # Neon journey_prod (Singapore) connection string
+      - key: DATABASE_URL # Neon journey_prod (AWS US West 2 / Oregon) connection string
         sync: false
       - key: GEMINI_API_KEY
         sync: false

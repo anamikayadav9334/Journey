@@ -110,8 +110,8 @@ and prices are exact on every replay. CI runs all of the above on every push.
 - **Browser voice** works best in Chrome and is weaker on Hinglish.
 - **Photo "similar" matching** uses tags from a vision model, not image embeddings.
 - **Server region**: the web service runs in Oregon, not Singapore, because Gemini rejects
-  requests from Render's Singapore IPs ("User location is not supported"). The database is
-  still in Singapore, so each reply carries some extra network latency.
+  requests from Render's Singapore IPs ("User location is not supported"). Keep the Neon
+  database in the same region (AWS US West 2), or every reply gets several seconds slower.
 - **Single instance**: caches, rate limits and the WebSocket registry are in memory
   (`--workers 1`); uploaded photos live on the instance disk and vanish on redeploy.
 - **Fictional** properties, prices and photos (Pixabay, illustrative); demo payment and a
